@@ -5,6 +5,7 @@ vgcore*
 *~
 *.a
 *.o
+raytracer
 
 # misc
 misc

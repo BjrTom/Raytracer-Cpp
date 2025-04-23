@@ -7,7 +7,7 @@
 
 CXX			=	g++
 
-CXXFLAGS	+=  -std=c++20 -Wall -Wextra -Werror
+CXXFLAGS	+=  -std=c++20 -Wall -Wextra
 
 CPPFLAGS	+=	-iquote include
 
