@@ -8,31 +8,28 @@
 #ifndef VECTOR3D_HPP_
 #define VECTOR3D_HPP_
 
-#define OP(sign, ret, type) ret operator sign(type const &var) const;
-#define OPEQ(sign, ret, type) ret &operator sign(type const &var);
+#include "IAObject3D.hpp"
 
 namespace Math
 {
-    class Vector3D
+    class Vector3D : public AObject3D
     {
     public:
-        Vector3D() : x(0), y(0), z(0) {}
-        Vector3D(double x, double y, double z) : x(x), y(y), z(z) {}
-        ~Vector3D() = default;
+        Vector3D() : AObject3D() {}
+        Vector3D(double x, double y, double z) : AObject3D(x, y, z) {}
+        // ~Vector3D() override ;
 
+        // FUNCTIONS
+        double length() const;
+        double dot(Vector3D const &vect) const;
+
+        // OPERATORS
         OP(+, Vector3D, Vector3D) OPEQ(+=, Vector3D, Vector3D)
         OP(-, Vector3D, Vector3D) OPEQ(-=, Vector3D, Vector3D)
         OP(*, Vector3D, Vector3D) OPEQ(*=, Vector3D, Vector3D)
             OP(*, Vector3D, double) OPEQ(*=, Vector3D, double)
         OP(/, Vector3D, Vector3D) OPEQ(/=, Vector3D, Vector3D)
             OP(/, Vector3D, double) OPEQ(/=, Vector3D, double)
-
-        double length() const;
-        double dot(Vector3D const &vect) const;
-
-        double x;
-        double y;
-        double z;
     };
 } // namespace Math
 

@@ -1,0 +1,35 @@
+/*
+** EPITECH PROJECT, 2025
+** raytracer
+** File description:
+** IAObject3D
+*/
+
+#ifndef IAOBJECT3D_HPP_
+#define IAOBJECT3D_HPP_
+
+#define OP(sign, ret, type) ret operator sign(type const &var) const;
+#define OPEQ(sign, ret, type) ret &operator sign(type const &var);
+
+namespace Math
+{
+    class IObject3D {
+        public:
+            virtual ~IObject3D() = default;
+
+    };
+
+    class AObject3D : virtual public IObject3D {
+        protected:
+            AObject3D(): x(0), y(0), z(0) {}
+            AObject3D(double x, double y, double z): x(x), y(y), z(z) {}
+
+        public:
+            double x;
+            double y;
+            double z;
+    };
+} // namespace Math
+
+
+#endif /* !IAOBJECT3D_HPP_ */

@@ -18,7 +18,7 @@ namespace Math
 
     double Vector3D::dot(Vector3D const &vect) const
     {
-        return (this->x * vect.x + this->y * vect.y + this->z * vect.z);
+        return ((this->x * vect.x) + (this->y * vect.y) + (this->z * vect.z));
     }
 
     Vector3D Vector3D::operator+(Vector3D const &vect) const

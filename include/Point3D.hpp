@@ -12,18 +12,18 @@
 
 namespace Math
 {
-    class Point3D
+    class Point3D : public AObject3D
     {
     public:
-        Point3D(): x(0), y(0), z(0) {}
-        Point3D(double x, double y, double z): x(x), y(y), z(z) {}
-        ~Point3D() = default;
+        Point3D() : AObject3D() {}
+        Point3D(Vector3D const &v) : AObject3D(v.x, v.y, v.z) {}
+        Point3D(double x, double y, double z) : AObject3D(x, y, z) {}
+        ~Point3D() override {};
 
+        // OPERATORS
         OP(+, Point3D, Vector3D) OPEQ(+=, Point3D, Vector3D)
 
-        double x;
-        double y;
-        double z;
+        OP(-, Vector3D, Point3D)
     };
 } // namespace Math
 

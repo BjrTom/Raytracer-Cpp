@@ -7,7 +7,7 @@
 
 CXX			=	g++
 
-CXXFLAGS	+=  -std=c++20 -Wall -Wextra
+CXXFLAGS	+=  -std=c++20 -Wall -Wextra -Werror
 
 CPPFLAGS	+=	-iquote include
 
@@ -15,7 +15,7 @@ RM			?=	rm -f
 
 NAME		=	raytracer
 
-SRC			=	Main.cpp Point3D.cpp Vector3D.cpp
+SRC			=	Main.cpp Point3D.cpp Vector3D.cpp Shpere.cpp Rectangle3D.cpp
 
 SRC			:=	$(addprefix src/, $(SRC))
 
@@ -30,8 +30,6 @@ clean:
 
 fclean: clean
 	$(RM) $(NAME)
-	@$(MAKE) -C lib/$(GAMES) $@
-	@$(MAKE) -C lib/$(GRAPHICALS) $@
 
 re: fclean all
 
