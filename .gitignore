@@ -1,0 +1,17 @@
+# binaries
+*.out
+vgcore*
+*.so
+*~
+*.a
+*.o
+
+# misc
+misc
+*.vscode
+*.dSYM
+
+# unwanted dependencies
+test*
+old*
+*.back
