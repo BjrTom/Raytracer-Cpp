@@ -1,0 +1,42 @@
+##
+## EPITECH PROJECT, 2025
+## Makefile
+## File description:
+## Compiles
+##
+
+CXX			=	g++
+
+CXXFLAGS	+=  -std=c++20 -Wall -Wextra -Werror
+
+CPPFLAGS	+=	-iquote include
+
+RM			?=	rm -f
+
+NAME		=	raytracer
+
+SRC			=	Main.cpp
+
+SRC			:=	$(addprefix src/, $(SRC))
+
+OBJ			=	$(SRC:.cpp=.o)
+
+all: $(NAME) $(GAMES) $(GRAPHICALS)
+
+$(NAME): $(OBJ)
+	$(CXX) -o $@ $^
+clean:
+	$(RM) $(OBJ)
+
+fclean: clean
+	$(RM) $(NAME)
+	@$(MAKE) -C lib/$(GAMES) $@
+	@$(MAKE) -C lib/$(GRAPHICALS) $@
+
+re: fclean all
+
+debug: CXXFLAGS += -g3
+debug: $(NAME)
+	./$(NAME) $(args)
+
+.PHONY: all clean fclean re
