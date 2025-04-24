@@ -16,8 +16,8 @@ namespace RayTracer
     class Ray {
         public:
             Ray() : origin(Math::Point3D()), direction(Math::Vector3D()) {}
-            Ray(Math::Point3D const &point, Math::Vector3D const &vector)
-            : origin(point), direction(vector) {}
+            Ray(Math::Point3D const &ori, Math::Vector3D const &dir)
+            : origin(ori), direction(dir) {}
             ~Ray() = default;
 
             // Math::Point3D at(double t);

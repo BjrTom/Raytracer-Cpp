@@ -16,7 +16,7 @@ namespace Math
     {
     public:
         Point3D() : AObject3D() {}
-        Point3D(AObject3D const &o) : AObject3D(o.x, o.y, o.z) {}
+        Point3D(AObject3D const &o) : AObject3D(o) {}
         Point3D(double x, double y, double z) : AObject3D(x, y, z) {}
         ~Point3D() override {};
 
