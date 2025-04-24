@@ -11,11 +11,11 @@
 
 namespace RayTracer
 {
-    class Shpere {
+    class Sphere {
         public:
-            Shpere(Math::Point3D const &center, double const &radius)
+            Sphere(Math::Point3D const &center, double const &radius)
             : center(center), radius(radius) {}
-            ~Shpere() = default;
+            ~Sphere() = default;
 
             bool hits(Ray const &ray) const;
 
@@ -24,4 +24,4 @@ namespace RayTracer
     };
 } // namespace RayTracer
 
-#endif /* !SHPERE_HPP_ */
+#endif /* !Sphere_HPP_ */

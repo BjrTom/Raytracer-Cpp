@@ -7,19 +7,37 @@
 
 #include <iostream>
 
-#include "Shpere.hpp"
+#include "Sphere.hpp"
 #include "Rectangle3D.hpp"
+#include "Camera.hpp"
 
-int main(int , char **)
+int main()
 {
-    // RayTracer::Shpere sphere(Math::Point3D(0, 0, 100), 10);
-    // RayTracer::Ray ray(Math::Point3D(0, 10, -10), Math::Vector3D(0, 0, 10));
+    RayTracer::Sphere s(Math::Point3D(0, 0, 200), 100);
+    RayTracer::Ray r({0,101,0}, {0,0,100});
 
-    // std::cout << sphere.hits(ray) << std::endl;
+    std::cout << s.hits(r) << std::endl;
+    // RayTracer::Camera cam;
+    // RayTracer::Sphere s(Math::Point3D(0, 0, 200), 200);
 
-    Rectangle3D rect(Math::Point3D(), Math::Vector3D(0,1920,0), Math::Vector3D(1080,0,0));
-
-    auto at = rect.pointAt(0.5, 0.5);
-    std::cout << at.x << "," << at.y << "," << at.z << std::endl;
-    return 0;
+    // for (double y = 0; y < 10; y++)
+    // {
+    //     for (double x = 0; x < 20; x++)
+    //     {
+    //         double u = y / 1080;
+    //         double v = x / 1920;
+    //         RayTracer ::Ray r = cam.ray(u, v);
+    //         if (s.hits(r))
+    //         {
+    //             std::cout << ".";
+    //         }
+    //         else
+    //         {
+    //             std::cout << " ";
+    //             // something else
+    //         }
+    //     }
+    //     std::cout << std::endl;
+    // }
+    // std::cout << std::endl;
 }

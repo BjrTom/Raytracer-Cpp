@@ -20,6 +20,8 @@ namespace RayTracer
             : origin(point), direction(vector) {}
             ~Ray() = default;
 
+            // Math::Point3D at(double t);
+
             Math::Point3D origin;
             Math::Vector3D direction;
     };

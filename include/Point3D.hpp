@@ -16,14 +16,13 @@ namespace Math
     {
     public:
         Point3D() : AObject3D() {}
-        Point3D(Vector3D const &v) : AObject3D(v.x, v.y, v.z) {}
+        Point3D(AObject3D const &o) : AObject3D(o.x, o.y, o.z) {}
         Point3D(double x, double y, double z) : AObject3D(x, y, z) {}
         ~Point3D() override {};
 
         // OPERATORS
-        OP(+, Point3D, Vector3D) OPEQ(+=, Point3D, Vector3D)
-
-        OP(-, Vector3D, Point3D)
+        OP(+, Point3D, Vector3D)
+        OP(-, Point3D, Vector3D)
     };
 } // namespace Math
 

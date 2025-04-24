@@ -8,7 +8,7 @@
 #include <cmath>
 #include <iostream>
 
-#include "Shpere.hpp"
+#include "Sphere.hpp"
 
 #define ARBITRARY_VALUE 4096
 #define K (this->radius / ARBITRARY_VALUE)
@@ -23,7 +23,7 @@ double discriminant(const double &a, const double &b, const double &c)
     return std::pow(b, 2) - 4 * a * c;
 }
 
-bool RayTracer::Shpere::hits(Ray const &ray) const
+bool RayTracer::Sphere::hits(Ray const &ray) const
 {
     Math::Vector3D N = this->center - ray.origin;
 
@@ -31,9 +31,7 @@ bool RayTracer::Shpere::hits(Ray const &ray) const
     double b = ray.direction.dot(N) * 2;
     double c = N.dot(N) - this->radius * this->radius;
 
-    if (discriminant(a, b, c) >= 0)
-        return true;
-    return false;
+    return discriminant(a, b, c) >= 0;
 
     /* GEOMETRIC */
     // float t0, t1;

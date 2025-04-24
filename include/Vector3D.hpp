@@ -16,8 +16,8 @@ namespace Math
     {
     public:
         Vector3D() : AObject3D() {}
+        Vector3D(AObject3D const &o) : AObject3D(o) {}
         Vector3D(double x, double y, double z) : AObject3D(x, y, z) {}
-        // ~Vector3D() override ;
 
         // FUNCTIONS
         double length() const;
