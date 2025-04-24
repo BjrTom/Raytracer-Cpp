@@ -23,7 +23,7 @@ double discriminant(const double &a, const double &b, const double &c)
     return std::pow(b, 2) - 4 * a * c;
 }
 
-bool RayTracer::Sphere::hits(Ray const &ray) const
+Color RayTracer::Sphere::hits(Ray const &ray) const
 {
     Math::Vector3D N = this->center - ray.origin;
 
@@ -31,7 +31,7 @@ bool RayTracer::Sphere::hits(Ray const &ray) const
     double b = ray.direction.dot(N) * 2;
     double c = N.dot(N) - this->radius * this->radius;
 
-    return discriminant(a, b, c) >= 0;
+    return discriminant(a, b, c) >= 0 ? this->color : (Color){0, 0, 0};
 
     /* GEOMETRIC */
     // float t0, t1;
