@@ -10,34 +10,25 @@
 #include "Sphere.hpp"
 #include "Rectangle3D.hpp"
 #include "Camera.hpp"
+#include "Rectangle3D.hpp"
 
 int main()
 {
-    RayTracer::Sphere s(Math::Point3D(0, 0, 200), 100);
-    RayTracer::Ray r({0,101,0}, {0,0,100});
+    RayTracer::Sphere s(Math::Point3D(0, 0, 20), 5);
+    Rectangle3D rec({-20, -20, 50}, {40, 0, 0}, {0, 40, 0});
+    Math::Point3D origin;
 
-    std::cout << s.hits(r) << std::endl;
-    // RayTracer::Camera cam;
-    // RayTracer::Sphere s(Math::Point3D(0, 0, 200), 200);
-
-    // for (double y = 0; y < 10; y++)
-    // {
-    //     for (double x = 0; x < 20; x++)
-    //     {
-    //         double u = y / 1080;
-    //         double v = x / 1920;
-    //         RayTracer ::Ray r = cam.ray(u, v);
-    //         if (s.hits(r))
-    //         {
-    //             std::cout << ".";
-    //         }
-    //         else
-    //         {
-    //             std::cout << " ";
-    //             // something else
-    //         }
-    //     }
-    //     std::cout << std::endl;
-    // }
-    // std::cout << std::endl;
+    RayTracer::Camera cam(origin, rec);
+    // RayTracer::Ray rayon = cam.ray(0.8, 0.8);
+    // std::cout << rayon.direction.x << ", " << rayon.direction.y << ", " << rayon.direction.z << std::endl;
+    for (double y = 0; y < 1; y += 0.025) {
+        for (double x = 0; x < 1; x += 0.025) {
+            if (s.hits(cam.ray(x, y))) {
+                std::cout << "..";
+            } else {
+                std::cout << "  ";
+            }
+        }
+        std::cout << std::endl;
+    }
 }
