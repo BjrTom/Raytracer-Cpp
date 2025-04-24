@@ -15,7 +15,8 @@ RM			?=	rm -f
 
 NAME		=	raytracer
 
-SRC			=	Main.cpp Point3D.cpp Vector3D.cpp Shpere.cpp Rectangle3D.cpp
+SRC			=	Main.cpp Point3D.cpp Vector3D.cpp Sphere.cpp Rectangle3D.cpp \
+				Camera.cpp
 
 SRC			:=	$(addprefix src/, $(SRC))
 
