@@ -9,7 +9,7 @@
 
 #include "Vector3D.hpp"
 
-namespace Math
+namespace rt
 {
     double Vector3D::length() const
     {
@@ -49,4 +49,4 @@ namespace Math
     Vector3D &Vector3D::operator/=(double const &div)
     { this->x /= div; this->y /= div; this->z /= div; return *this; }
 
-} // namespace Math
+} // namespace rt

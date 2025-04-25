@@ -10,7 +10,7 @@
 
 #include "Vector3D.hpp"
 
-namespace Math
+namespace rt
 {
     class Point3D : public AObject3D
     {
@@ -24,7 +24,7 @@ namespace Math
         OP(+, Point3D, Vector3D)
         OP(-, Point3D, Vector3D)
     };
-} // namespace Math
+} // namespace rt
 
 
 #endif /* !POINT3D_HPP_ */

@@ -11,21 +11,21 @@
 #include "Point3D.hpp"
 #include "Vector3D.hpp"
 
-namespace RayTracer
+namespace rt
 {
     class Ray {
         public:
-            Ray() : origin(Math::Point3D()), direction(Math::Vector3D()) {}
-            Ray(Math::Point3D const &ori, Math::Vector3D const &dir)
+            Ray() : origin(rt::Point3D()), direction(rt::Vector3D()) {}
+            Ray(rt::Point3D const &ori, rt::Vector3D const &dir)
             : origin(ori), direction(dir) {}
             ~Ray() = default;
 
-            // Math::Point3D at(double t);
+            // rt::Point3D at(double t);
 
-            Math::Point3D origin;
-            Math::Vector3D direction;
+            rt::Point3D origin;
+            rt::Vector3D direction;
     };
-} // namespace RayTracer
+} // namespace rt
 
 
 #endif /* !RAY_HPP_ */

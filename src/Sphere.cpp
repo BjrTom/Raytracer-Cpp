@@ -13,7 +13,7 @@
 #define ARBITRARY_VALUE 4096
 #define K (this->radius / ARBITRARY_VALUE)
 
-// Math::Point3D parametricRay(RayTracer::Ray &ray, double resolvant)
+// rt::Point3D parametricRay(rt::Ray &ray, double resolvant)
 // {
 //     return ray.origin + ray.direction * resolvant;
 // }
@@ -23,9 +23,9 @@ double discriminant(const double &a, const double &b, const double &c)
     return std::pow(b, 2) - 4 * a * c;
 }
 
-Color RayTracer::Sphere::hits(Ray const &ray) const
+Color rt::Sphere::hits(Ray const &ray) const
 {
-    Math::Vector3D N = this->center - ray.origin;
+    rt::Vector3D N = this->center - ray.origin;
 
     double a = ray.direction.dot(ray.direction);
     double b = ray.direction.dot(N) * 2;
@@ -35,7 +35,7 @@ Color RayTracer::Sphere::hits(Ray const &ray) const
 
     /* GEOMETRIC */
     // float t0, t1;
-    // Math::Vector3D L = center - ray.origin;
+    // rt::Vector3D L = center - ray.origin;
     // float tca = L.dot(ray.direction);
     // // if (tca < 0) return false;
     // float d2 = L.dot(L) - tca * tca;
@@ -50,7 +50,7 @@ Color RayTracer::Sphere::hits(Ray const &ray) const
 
     /* APPROXIMATION */
     // for (double k = K; k < this->radius; k += K) {
-    //     Math::Point3D P = parametricRay(ray, k);
+    //     rt::Point3D P = parametricRay(ray, k);
     //     if (P.x * (k * k) + P.y * k + P.z == 0) {
     //         std::cout << "collision" << std::endl;
     //         return true;

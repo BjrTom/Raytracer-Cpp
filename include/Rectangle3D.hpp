@@ -10,17 +10,20 @@
 
 #include "Point3D.hpp"
 
-class Rectangle3D {
-    public:
-        Rectangle3D(Math::Point3D const &origin, Math::Vector3D const &bottom_side, Math::Vector3D const &left_side)
-        : origin(origin), bottom_side(bottom_side), left_side(left_side) {}
-        ~Rectangle3D() = default;
+namespace rt
+{
+    class Rectangle3D {
+        public:
+            Rectangle3D(Point3D const &origin, Vector3D const &bottom_side, Vector3D const &left_side)
+            : origin(origin), bottom_side(bottom_side), left_side(left_side) {}
+            ~Rectangle3D() = default;
 
-        Math::Point3D pointAt(double u, double v);
+            Point3D pointAt(double u, double v);
 
-        Math::Point3D origin;
-        Math::Vector3D bottom_side;
-        Math::Vector3D left_side;
-};
+            Point3D origin;
+            Vector3D bottom_side;
+            Vector3D left_side;
+    };
+} // namespace rt
 
 #endif /* !RECTANGLE3D_HPP_ */

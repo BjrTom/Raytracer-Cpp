@@ -10,7 +10,7 @@
 
 #include "IAObject3D.hpp"
 
-namespace Math
+namespace rt
 {
     class Vector3D : public AObject3D
     {
@@ -31,6 +31,6 @@ namespace Math
         OP(/, Vector3D, Vector3D) OPEQ(/=, Vector3D, Vector3D)
             OP(/, Vector3D, double) OPEQ(/=, Vector3D, double)
     };
-} // namespace Math
+} // namespace rt
 
 #endif /* !VECTOR3D_HPP_ */
