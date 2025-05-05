@@ -7,9 +7,11 @@
 
 CXX			=	g++
 
-CXXFLAGS	+=  -std=c++20 -Wall -Wextra -Werror
+CXXFLAGS	+=  -std=c++20 -Wall -Wextra
 
 CPPFLAGS	+=	-iquote include
+
+LDFLAGS		=	-lconfig++
 
 RM			?=	rm -f
 
@@ -24,7 +26,7 @@ OBJ			=	$(SRC:.cpp=.o)
 all: $(NAME) $(GAMES) $(GRAPHICALS)
 
 $(NAME): $(OBJ)
-	$(CXX) -o $@ $^
+	$(CXX) -o $@ $^ $(LDFLAGS)
 clean:
 	$(RM) $(OBJ)
 
