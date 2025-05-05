@@ -13,25 +13,24 @@
 #define ARBITRARY_VALUE 4096
 #define K (this->radius / ARBITRARY_VALUE)
 
-// rt::Point3D parametricRay(rt::Ray &ray, double resolvant)
-// {
-//     return ray.origin + ray.direction * resolvant;
-// }
-
-double discriminant(const double &a, const double &b, const double &c)
+namespace rt
 {
-    return std::pow(b, 2) - 4 * a * c;
-}
+    double discriminant(const double &a, const double &b, const double &c)
+    {
+        return std::pow(b, 2) - 4 * a * c;
+    }
 
-Color rt::Sphere::hits(Ray const &ray) const
-{
-    rt::Vector3D N = this->center - ray.origin;
+    bool Sphere::hits(Ray const &ray) const
+    {
+        Vector3D N = this->center - ray.origin;
 
-    double a = ray.direction.dot(ray.direction);
-    double b = ray.direction.dot(N) * 2;
-    double c = N.dot(N) - this->radius * this->radius;
+        double a = ray.direction.dot(ray.direction);
+        double b = ray.direction.dot(N) * 2;
+        double c = N.dot(N) - this->radius * this->radius;
 
-    return discriminant(a, b, c) >= 0 ? this->color : (Color){0, 0, 0};
+        return discriminant(a, b, c) >= 0;
+    }
+} // namespace rt
 
     /* GEOMETRIC */
     // float t0, t1;
@@ -65,4 +64,3 @@ Color rt::Sphere::hits(Ray const &ray) const
     //     }
     // }
     // return false;
-}

@@ -25,7 +25,7 @@ int main()
     std::cout << "255" << std::endl;
     for (double y = 0; y < 1; y += 0.025) {
         for (double x = 0; x < 1; x += 0.025) {
-            rt::Color color = s.hits(cam.ray(x, y));
+            rt::Color color = s.hits(cam.ray(x, y)) ? s.color : rt::Color({0,0,0});
             std::cout << color[0] << " " << color[1] << " " << color[2] << std::endl;
         }
     }

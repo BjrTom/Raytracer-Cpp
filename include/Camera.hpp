@@ -11,14 +11,14 @@
 namespace rt {
     class Camera {
         public:
-            Camera(const rt::Point3D &ori, const Rectangle3D &scr) : origin(ori), screen(scr) {}
+            Camera(const Point3D &ori, const Rectangle3D &scr) : origin(ori), screen(scr) {}
 
-            rt::Ray ray(double u, double v)
+            Ray ray(double u, double v)
             {
-                return rt::Ray(this->origin, this->screen.pointAt(u, v) - this->origin);
+                return Ray(this->origin, this->screen.pointAt(u, v) - this->origin);
             }
 
-            rt::Point3D origin;
+            Point3D origin;
             Rectangle3D screen;
     };
 }

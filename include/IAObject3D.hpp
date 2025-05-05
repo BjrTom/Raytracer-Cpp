@@ -8,6 +8,8 @@
 #ifndef IAOBJECT3D_HPP_
 #define IAOBJECT3D_HPP_
 
+#include <array>
+
 #define OP(sign, ret, type) ret operator sign(type const &var) const;
 #define OPEQ(sign, ret, type) ret &operator sign(type const &var);
 
