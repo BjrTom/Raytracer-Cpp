@@ -18,6 +18,9 @@ namespace rt
         Point(double x, double y, double z) : AObject(x, y, z) {}
         ~Point() override {};
 
+        bool isZero() const
+        { return (this->x == 0 and this->y == 0 and this->z == 0); }
+
         OP(+, Point, AObject) { return Point(this->x + var.x, this->y + var.y, this->z + var.z); }
         OP(-, Point, AObject) { return Point(this->x - var.x, this->y - var.y, this->z - var.z); }
         OP(*, Point, AObject) { return Point(this->x * var.x, this->y * var.y, this->z * var.z); }

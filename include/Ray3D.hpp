@@ -18,7 +18,7 @@ namespace rt
             AObject3D(origin), direction(direction) {}
         ~Ray3D() override {}
 
-        bool hits(const Ray3D &) const override { return false; }
+        Point hits(const Ray3D &, int) const override { return Point(); }
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 
