@@ -22,6 +22,7 @@ namespace rt
         // FUNCTIONS
         double length() const;
         double dot(Vector3D const &vect) const;
+        Vector3D normalize();
 
         // OPERATORS
         OP(+, Vector3D, Vector3D) OPEQ(+=, Vector3D, Vector3D)

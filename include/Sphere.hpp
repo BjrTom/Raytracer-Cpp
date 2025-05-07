@@ -20,7 +20,7 @@ namespace rt
             : center(center), radius(radius), color(col) {}
             ~Sphere() = default;
 
-            bool hits(Ray const &ray) const;
+            Point3D hits(Ray const &ray, int racine) const;
 
             Point3D center;
             double radius;

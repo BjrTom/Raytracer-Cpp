@@ -23,6 +23,10 @@ namespace rt
         // OPERATORS
         OP(+, Point3D, Vector3D)
         OP(-, Point3D, Vector3D)
+        OP(*, Point3D, Vector3D)
+
+
+        bool isZero();
     };
 } // namespace rt
 

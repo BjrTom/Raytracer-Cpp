@@ -10,9 +10,6 @@
 
 #include "Sphere.hpp"
 
-#define ARBITRARY_VALUE 4096
-#define K (this->radius / ARBITRARY_VALUE)
-
 namespace rt
 {
     double discriminant(const double &a, const double &b, const double &c)
@@ -20,7 +17,25 @@ namespace rt
         return std::pow(b, 2) - 4 * a * c;
     }
 
-    bool Sphere::hits(Ray const &ray) const
+    double racinesPos(const double &a, const double &b, const double &c)
+    {
+        double delta = discriminant(a, b, c);
+        //double x = (-b - std::sqrt(delta)) / (2.0 * a);
+        double x = (-b + std::sqrt(delta)) / (2 * a);
+
+        return x;
+    }
+
+    double racinesNeg(const double &a, const double &b, const double &c)
+    {
+        double delta = discriminant(a, b, c);
+        double x = (-b - std::sqrt(delta)) / (2.0 * a);
+        //double x = (-b + std::sqrt(delta)) / (2 * a);
+
+        return x;
+    }
+
+    Point3D Sphere::hits(Ray const &ray, int racine) const
     {
         Vector3D N = this->center - ray.origin;
 
@@ -28,7 +43,18 @@ namespace rt
         double b = ray.direction.dot(N) * 2;
         double c = N.dot(N) - this->radius * this->radius;
 
-        return discriminant(a, b, c) >= 0;
+        double delta = discriminant(a, b, c);
+        double k = racine == 1 ? racinesPos(a, b, c) : racinesNeg(a, b, c);
+
+        // if (delta >= 0) {
+        //     Point3D testPos = Point3D(ray.origin + ray.direction * k);
+        //     std::cerr << testPos.x << ", " << testPos.z * -1 << ", " << testPos.y << std::endl;
+        //     Point3D testNeg = Point3D(ray.origin + ray.direction * kNeg);
+        //     std::cerr << testNeg.x << ", " << testNeg.z * -1 << ", " << testNeg.y << std::endl;
+        // }
+        if (delta >= 0)
+            return Point3D(ray.origin + (ray.direction * k));
+        return Point3D(0, 0, 0);
     }
 } // namespace rt
 
@@ -36,7 +62,7 @@ namespace rt
     // float t0, t1;
     // rt::Vector3D L = center - ray.origin;
     // float tca = L.dot(ray.direction);
-    // // if (tca < 0) return false;
+    // if (tca < 0) return false;
     // float d2 = L.dot(L) - tca * tca;
     // if (d2 > radius * radius) return false;
     // float thc = std::sqrt(radius * radius - d2);

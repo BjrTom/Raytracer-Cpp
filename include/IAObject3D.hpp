@@ -9,14 +9,13 @@
 #define IAOBJECT3D_HPP_
 
 #include <array>
+#include "Color.hpp"
 
 #define OP(sign, ret, type) ret operator sign(type const &var) const;
 #define OPEQ(sign, ret, type) ret &operator sign(type const &var);
 
 namespace rt
 {
-    using Color = std::array<short, 3>;
-
 
     class IObject3D {
         public:

@@ -21,6 +21,13 @@ namespace rt
         return ((this->x * vect.x) + (this->y * vect.y) + (this->z * vect.z));
     }
 
+    Vector3D Vector3D::normalize()
+    {
+        double len = this->length();
+
+        return *this / len;
+    }
+
     Vector3D Vector3D::operator+(Vector3D const &vect) const
     { return Vector3D(this->x + vect.x, this->y + vect.y, this->z + vect.z); }
     Vector3D &Vector3D::operator+=(Vector3D const &vect)
