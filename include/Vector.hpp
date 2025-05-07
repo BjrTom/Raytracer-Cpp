@@ -25,6 +25,9 @@ namespace rt
         double dot(Vector const &var) const
         { return (this->x * var.x) + (this->y * var.y) + (this->z * var.z); }
 
+        Vector normalize()
+        { return *this / this->length(); }
+
         OP(+, Vector, AObject) { return Vector(this->x + var.x, this->y + var.y, this->z + var.z); }
         OP(-, Vector, AObject) { return Vector(this->x - var.x, this->y - var.y, this->z - var.z); }
         OP(*, Vector, AObject) { return Vector(this->x * var.x, this->y * var.y, this->z * var.z); }

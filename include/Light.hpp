@@ -7,18 +7,19 @@
 
 #pragma once
 
-#include "Ray3D.hpp"
+#include "IAObject3D.hpp"
 
 namespace rt
 {
+    class LightSource: virtual public AObject3D {
+    public:
+        LightSource(const Point &origin, const Color &color, float brightness):
+            AObject3D(origin, color), brightness(brightness) {}
 
-    class LightSource {
-        public:
-            LightSource(Point origin, float brightness)
-                : origin(origin), brightness(brightness) {}
+        Point hits(const Ray3D &, int) const override { return Point(); }
+        void transform(const Vector &) override {}
+        void rotate(const Vector &) override {}
 
-            Point origin;
-            float brightness;
+        float brightness;
     };
-
-} // namespace rt
+}

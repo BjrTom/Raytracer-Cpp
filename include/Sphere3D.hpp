@@ -17,10 +17,14 @@ namespace rt
             AObject3D(origin, color), radius(radius) {}
         ~Sphere3D() = default;
 
-        bool hits(const Ray3D &) const override;
+        Point hits(const Ray3D &ray, int racine) const override;
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 
         double radius;
+    private:
+        double discriminant(const double &a, const double &b, const double &c) const;
+        double racinesPos(const double &a, const double &b, const double &c) const;
+        double racinesNeg(const double &a, const double &b, const double &c) const;
     };
 }
