@@ -5,39 +5,37 @@
 ** IAObject3D
 */
 
-#ifndef IAOBJECT3D_HPP_
-#define IAOBJECT3D_HPP_
+#pragma once
 
 #include <array>
-
-#define OP(sign, ret, type) ret operator sign(type const &var) const;
-#define OPEQ(sign, ret, type) ret &operator sign(type const &var);
+#include "Point.hpp"
+#include "Vector.hpp"
 
 namespace rt
 {
     using Color = std::array<short, 3>;
 
+    class Ray3D;
 
     class IObject3D {
-        public:
-            virtual ~IObject3D() = default;
-
+    public:
+        virtual ~IObject3D() = default;
+        virtual bool hits(const Ray3D &ray) const = 0;
+        virtual void translate(const Vector &translation) = 0;
+        virtual void transform(const Vector &transformation) = 0;
+        virtual void rotate(const Vector &rotation) = 0;
     };
 
-    class AObject3D : virtual public IObject3D {
-        protected:
-            AObject3D(): x(0), y(0), z(0) {}
-            AObject3D(AObject3D const &obj): x(obj.x), y(obj.y), z(obj.z) {}
-            AObject3D(double x, double y, double z): x(x), y(y), z(z) {}
-            AObject3D &operator=(AObject3D const &obj)
-            { this->x = obj.x; this->y = obj.y; this->z = obj.z; return *this; }
+    class AObject3D: virtual public IObject3D {
+    protected:
+        AObject3D(): origin(Point()), color({0, 0, 0}) {}
+        AObject3D(const Point &origin, const Color &color = {0, 0, 0}):
+            origin(origin), color(color) {}
+        ~AObject3D() override {}
+    public:
+        void translate(const Vector &var) override { this->origin += var; }
 
-        public:
-            double x;
-            double y;
-            double z;
+        Point origin;
+        Color color;
     };
-} // namespace rt
-
-
-#endif /* !IAOBJECT3D_HPP_ */
+}
