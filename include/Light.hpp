@@ -7,20 +7,17 @@
 
 #pragma once
 
-#include "Ray.hpp"
-
-#define OP(sign, ret, type) ret operator sign(type const &var) const;
-#define OPEQ(sign, ret, type) ret &operator sign(type const &var);
+#include "Ray3D.hpp"
 
 namespace rt
 {
 
     class LightSource {
         public:
-            LightSource(Point3D origin, float brightness)
+            LightSource(Point origin, float brightness)
                 : origin(origin), brightness(brightness) {}
 
-            Point3D origin;
+            Point origin;
             float brightness;
     };
 

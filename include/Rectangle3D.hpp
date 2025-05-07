@@ -5,25 +5,25 @@
 ** Rectangle3D
 */
 
-#ifndef RECTANGLE3D_HPP_
-#define RECTANGLE3D_HPP_
+#pragma once
 
-#include "Point3D.hpp"
+#include "IAObject3D.hpp"
 
 namespace rt
 {
-    class Rectangle3D {
-        public:
-            Rectangle3D(Point3D const &origin, Vector3D const &bottom_side, Vector3D const &left_side)
-            : origin(origin), bottom_side(bottom_side), left_side(left_side) {}
-            ~Rectangle3D() = default;
+    class Rectangle3D: virtual public AObject3D {
+    public:
+        Rectangle3D(): AObject3D() {}
+        Rectangle3D(const Point &origin, const Vector &height, const Vector &width, const Vector &depth,
+            const Color &color): AObject3D(origin, color), height(height), width(width), depth(depth) {}
+        ~Rectangle3D() override {}
 
-            Point3D pointAt(double u, double v);
+        bool hits(const Ray3D &) const override { return false; }
+        void transform(const Vector &) override {}
+        void rotate(const Vector &) override {}
 
-            Point3D origin;
-            Vector3D bottom_side;
-            Vector3D left_side;
+        Vector height;
+        Vector width;
+        Vector depth;
     };
-} // namespace rt
-
-#endif /* !RECTANGLE3D_HPP_ */
+}

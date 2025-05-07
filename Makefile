@@ -15,16 +15,18 @@ RM			?=	rm -f
 
 NAME		=	raytracer
 
-SRC			=	Main.cpp Point3D.cpp Vector3D.cpp Sphere.cpp Rectangle3D.cpp \
+SRC			=	Main.cpp Sphere3D.cpp
 
 SRC			:=	$(addprefix src/, $(SRC))
 
 OBJ			=	$(SRC:.cpp=.o)
 
-all: $(NAME) $(GAMES) $(GRAPHICALS)
+
+all: $(NAME)
 
 $(NAME): $(OBJ)
 	$(CXX) -o $@ $^
+
 clean:
 	$(RM) $(OBJ)
 
@@ -33,8 +35,11 @@ fclean: clean
 
 re: fclean all
 
-debug: CXXFLAGS += -g3
-debug: $(NAME)
+run: $(NAME)
 	./$(NAME) $(args)
 
-.PHONY: all clean fclean re
+debug: CXXFLAGS += -g3
+debug: re run
+
+
+.PHONY: all clean fclean re run debug
