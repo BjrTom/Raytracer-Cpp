@@ -37,7 +37,7 @@ namespace rt
 
     Point3D Sphere::hits(Ray const &ray, int racine) const
     {
-        Vector3D N = this->center - ray.origin;
+        Vector3D N = ray.origin - this->center;
 
         double a = ray.direction.dot(ray.direction);
         double b = ray.direction.dot(N) * 2;
