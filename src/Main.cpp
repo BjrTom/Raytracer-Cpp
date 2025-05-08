@@ -15,6 +15,8 @@
 #include "Sphere3D.hpp"
 #include "Rectangle3D.hpp"
 
+#include "RayConfig.hpp"
+
 namespace rt
 {
     void print()
@@ -38,6 +40,17 @@ namespace rt
 
 int main()
 {
-    rt::print();
+    RayConfig rconf("misc/realconfig.cfg");
+    try {
+        auto sp = rconf.readSpheres();
+        for (auto i: sp)
+        std::cout << "Sphere " << i.origin.x << " " << i.origin.y << " " << i.origin.z << " of radius " << i.radius << std::endl;
+    } catch (libconfig::SettingNotFoundException &e) {
+        std::cout << "No spheres" << e.what() << std::endl;
+    }
+    // for (auto i: sp) {
+    //     std::cout << "sphere : " <<  i.origin.x << " " << i.origin.y << " " << i.origin.z << " " << i.radius << std::endl;
+    // }
+    // rt::print();
     return 0;
 }

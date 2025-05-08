@@ -17,7 +17,7 @@ RM			?=	rm -f
 
 NAME		=	raytracer
 
-SRC			=	Main.cpp Sphere3D.cpp
+SRC			=	Main.cpp Sphere3D.cpp RayConfig.cpp
 
 SRC			:=	$(addprefix src/, $(SRC))
 

@@ -12,18 +12,25 @@
 #include <exception>
 #include <vector>
 
-#include "Sphere.hpp"
+#include "Sphere3D.hpp"
 
 class RayConfig {
     public:
         RayConfig(const std::string &filename);
 
-        std::vector<rt::Sphere> readSpheres(void);
+        std::vector<rt::Sphere3D> readSpheres(void);
 
-        class FileError: std::exception {
+        class FileError: public std::exception {
             public:
-                FileError(const std::string &msg): _str("Error: " + msg) {}
-                const char *what() { return _str.c_str(); }
+                FileError(const std::string &msg): _str("File: " + msg) {}
+                const char *what() const throw() override { return _str.c_str(); }
+            private:
+                std::string _str;
+        };
+        class ParseError: public std::exception {
+            public:
+                ParseError(const std::string &msg): _str("Parse: " + msg) {}
+                const char *what() const throw() override { return _str.c_str(); }
             private:
                 std::string _str;
         };

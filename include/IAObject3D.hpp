@@ -7,14 +7,12 @@
 
 #pragma once
 
-#include <array>
 #include "Point.hpp"
 #include "Vector.hpp"
+#include "Color.hpp"
 
 namespace rt
 {
-    using Color = std::array<short, 3>;
-
     class Ray3D;
 
     class IObject3D {
