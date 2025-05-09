@@ -19,6 +19,9 @@ namespace rt
         Vector(double x, double y, double z): AObject(x, y, z) {}
         ~Vector() override {};
 
+        Vector round() const
+        { return Vector(std::round(this->x), std::round(this->y), std::round(this->z)); }
+
         double length() const
         { return std::sqrt(std::pow(this->x, 2) + std::pow(this->y, 2) + std::pow(this->z, 2)); }
 
@@ -35,5 +38,8 @@ namespace rt
 
         OP(*, Vector, double) { return Vector(this->x * var, this->y * var, this->z * var); }
         OP(/, Vector, double) { return Vector(this->x / var, this->y / var, this->z / var); }
+
+        OP(==, bool, Vector) { return (this->x == var.x && this->y == var.y && this->z == var.z); }
+        OP(!=, bool, Vector) { return !(*this == var); }
     };
 }

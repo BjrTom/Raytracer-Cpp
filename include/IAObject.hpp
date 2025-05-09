@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** raytracer
 ** File description:
-** IAObject3D
+** IAObject
 */
 
 #pragma once
@@ -23,6 +23,8 @@ namespace rt
         AObject(AObject const &obj): x(obj.x), y(obj.y), z(obj.z) {}
         AObject(double x, double y, double z): x(x), y(y), z(z) {}
     public:
+        AObject round() const;
+
         OPEQ(+=, AObject, AObject) { this->x += var.x; this->y += var.y; this->z += var.z; return *this; }
         OPEQ(-=, AObject, AObject) { this->x -= var.x; this->y -= var.y; this->z -= var.z; return *this; }
         OPEQ(*=, AObject, AObject) { this->x *= var.x; this->y *= var.y; this->z *= var.z; return *this; }
@@ -30,6 +32,9 @@ namespace rt
 
         OPEQ(*=, AObject, double) { this->x *= var; this->y *= var; this->z *= var; return *this; }
         OPEQ(/=, AObject, double) { this->x /= var; this->y /= var; this->z /= var; return *this; }
+
+        OP(==, bool, AObject) { return (this->x == var.x && this->y == var.y && this->z == var.z); }
+        OP(!=, bool, AObject) { return !(*this == var); }
 
         double x;
         double y;

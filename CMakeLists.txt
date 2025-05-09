@@ -10,6 +10,7 @@ include_directories(${PROJECT_SOURCE_DIR}/include)
 
 set(SRC
     src/Sphere3D.cpp
+    src/IAObject.cpp
     src/Main.cpp
 )
 

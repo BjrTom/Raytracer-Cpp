@@ -13,6 +13,8 @@ namespace rt {
         public:
             Color(const double &r, const double &g, const double &b, const double &a = 255)
                 : r(r), g(g), b(b), a(a) {}
+            Color()
+                : r(0), g(0), b(0), a(255) {}
 
         double r, g, b, a;
 

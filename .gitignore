@@ -12,6 +12,7 @@ misc
 build
 *.vscode
 *.dSYM
+*.ppm
 
 # unwanted dependencies
 test*
