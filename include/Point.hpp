@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <cmath>
+
 #include "IAObject.hpp"
 
 namespace rt

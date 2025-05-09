@@ -65,7 +65,7 @@ namespace rt
         std::cout << "P3" << std::endl;
         std::cout << WIDTH << " " << HEIGHT << std::endl;
         std::cout << "255" << std::endl;
-        for (double y = HEIGHT; y > 0; y -= 1) {    
+        for (double y = HEIGHT; y > 0; y -= 1) {
             for (double x = 0; x < WIDTH; x += 1) {
                 Ray3D camRay = cam.ray(x, y);
                 // calcul de la couleur du pixel
@@ -83,17 +83,17 @@ namespace rt
 
 int main()
 {
-    RayConfig rconf("misc/realconfig.cfg");
-    try {
-        auto sp = rconf.readSpheres();
-        for (auto i: sp)
-        std::cout << "Sphere " << i.origin.x << " " << i.origin.y << " " << i.origin.z << " of radius " << i.radius << std::endl;
-    } catch (libconfig::SettingNotFoundException &e) {
-        std::cout << "No spheres" << e.what() << std::endl;
-    }
+    // RayConfig rconf("misc/realconfig.cfg");
+    // try {
+    //     auto sp = rconf.readSpheres();
+    //     for (auto i: sp)
+    //     std::cout << "Sphere " << i.origin.x << " " << i.origin.y << " " << i.origin.z << " of radius " << i.radius << std::endl;
+    // } catch (libconfig::SettingNotFoundException &e) {
+    //     std::cout << "No spheres" << e.what() << std::endl;
+    // }
     // for (auto i: sp) {
     //     std::cout << "sphere : " <<  i.origin.x << " " << i.origin.y << " " << i.origin.z << " " << i.radius << std::endl;
     // }
-    // rt::print();
+    rt::print();
     return 0;
 }

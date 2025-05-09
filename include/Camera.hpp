@@ -19,7 +19,7 @@ namespace rt
             origin(origin), screen(screen) {}
 
         Ray3D ray(double u, double v) const
-        { return Ray3D(this->origin, Vector(this->screen.pointAt(u, v) - this->origin)); }
+        { return Ray3D(this->origin, Vector(this->screen.pointAt(u, v, WIDTH, HEIGHT) - this->origin)); }
 
         Point origin;
         Screen3D screen;
