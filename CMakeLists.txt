@@ -1,19 +1,17 @@
 cmake_minimum_required(VERSION 3.5)
-
 project(Raytracer LANGUAGES CXX CUDA)
 
 set(CMAKE_CUDA_ARCHITECTURES "native")
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CUDA_STANDARD 20)
 
-set(OUTPUT_FILE_NAME raytracer)
+set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
-include_directories(${PROJECT_SOURCE_DIR}/include)
+include_directories(${CMAKE_SOURCE_DIR}/include)
 
-set(SRC
-    src/Sphere3D.cu
+set(SOURCES
     src/RayTracer.cu
+    src/Sphere3D.cu
 )
 
-add_compile_options(-W -Wall -Wextra)
-
-add_executable(${OUTPUT_FILE_NAME} ${SRC})
+add_executable(raytracer ${SOURCES})
