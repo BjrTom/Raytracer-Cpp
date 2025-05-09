@@ -83,17 +83,21 @@ namespace rt
 
 int main()
 {
-    // RayConfig rconf("misc/realconfig.cfg");
-    // try {
-    //     auto sp = rconf.readSpheres();
-    //     for (auto i: sp)
-    //     std::cout << "Sphere " << i.origin.x << " " << i.origin.y << " " << i.origin.z << " of radius " << i.radius << std::endl;
-    // } catch (libconfig::SettingNotFoundException &e) {
-    //     std::cout << "No spheres" << e.what() << std::endl;
-    // }
-    // for (auto i: sp) {
-    //     std::cout << "sphere : " <<  i.origin.x << " " << i.origin.y << " " << i.origin.z << " " << i.radius << std::endl;
-    // }
-    rt::print();
+    RayConfig rconf("config/subjectScene.cfg");
+    try {
+        auto sp = rconf.readSpheres();
+        for (auto i: sp)
+        std::cout << "Sphere " << i.origin.x << " " << i.origin.y << " " << i.origin.z << " of radius " << i.radius << std::endl;
+    } catch (libconfig::SettingNotFoundException &e) {
+        std::cout << "No spheres" << e.what() << std::endl;
+    }
+    try {
+        auto sp = rconf.readLights();
+        for (auto i: sp)
+        std::cout << "light " << i.origin.x << " " << i.origin.y << " " << i.origin.z << std::endl;
+    } catch (libconfig::SettingNotFoundException &e) {
+        std::cout << "No Lights " << e.what() << std::endl;
+    }
+    // rt::print();
     return 0;
 }

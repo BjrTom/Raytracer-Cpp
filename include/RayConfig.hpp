@@ -12,6 +12,10 @@
 #include <exception>
 #include <vector>
 
+#include "Rectangle3D.hpp"
+#include "Camera.hpp"
+#include "Light.hpp"
+
 #include "Sphere3D.hpp"
 
 class RayConfig {
@@ -19,6 +23,7 @@ class RayConfig {
         RayConfig(const std::string &filename);
 
         std::vector<rt::Sphere3D> readSpheres(void);
+        std::vector<rt::LightSource> readLights(void);
         rt::Camera readCamera(void);
 
         class FileError: public std::exception {

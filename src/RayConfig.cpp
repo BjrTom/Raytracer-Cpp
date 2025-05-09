@@ -9,9 +9,6 @@
 #include <iostream>
 #include <sstream>
 
-#include "Rectangle3D.hpp"
-#include "Camera.hpp"
-
 #include "RayConfig.hpp"
 
 RayConfig::RayConfig(const std::string &filename): _filename(filename)
@@ -28,18 +25,32 @@ RayConfig::RayConfig(const std::string &filename): _filename(filename)
 }
 
 // Reads rt::Color if possible
-bool lookupColor(const libconfig::Setting &color, rt::Color &dest)
+bool lookupColor(const libconfig::Setting &root, rt::Color &dest)
 {
-    return (color.lookupValue("r", dest.r)
-        && color.lookupValue("g", dest.g)
-        && color.lookupValue("b", dest.b));
+    try {
+        root["color"].lookupValue("r", dest.r);
+        root["color"].lookupValue("g", dest.g);
+        root["color"].lookupValue("b", dest.b);
+        return true;
+    } catch (libconfig::SettingNotFoundException &e) {
+        return false;
+    }
 }
 
-bool lookupVector(const libconfig::Setting &scope, rt::AObject &point)
+bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const std::string &value="")
 {
-    return (scope.lookupValue("x", point.x)
-        && scope.lookupValue("y", point.y)
-        && scope.lookupValue("z", point.z));
+    if (value == "")
+        return root.lookupValue("x", point.x)
+            && root.lookupValue("y", point.y)
+            && root.lookupValue("z", point.z);
+    try {
+        root[value].lookupValue("x", point.x);
+        root[value].lookupValue("y", point.y);
+        root[value].lookupValue("z", point.z);
+        return true;
+    } catch (libconfig::SettingNotFoundException &e) {
+        return false;
+    }
 }
 
 std::vector<rt::Sphere3D> RayConfig::readSpheres(void)
@@ -55,14 +66,37 @@ std::vector<rt::Sphere3D> RayConfig::readSpheres(void)
 
         if (!( lookupVector(sphere, pos) && sphere.lookupValue("r", r)))
             throw ParseError("Missing position values for sphere nb." + std::to_string(i));
-        if (!lookupColor(sphere["color"], color))
+        if (!lookupColor(sphere, color))
             throw ParseError("Missing or invalid color values for sphere nb." + std::to_string(i));
         sphereVector.push_back(rt::Sphere3D(pos, r, color));
     }
     return sphereVector;
 }
 
-/* Calcul FOV: F=A/tan(a) ou F = distance de l'origine, A = écran / 2 et a = fov / 2*/
+std::vector<rt::LightSource> RayConfig::readLights(void)
+{
+    std::vector<rt::LightSource> lightVector;
+    const libconfig::Setting &lights = _cfg.getRoot()["lights"]["point"];
+
+    for(int i = 0; i < lights.getLength(); ++i) {
+        const libconfig::Setting &light = lights[i];
+        rt::Point pos;
+        rt::Color color;
+        float brightness;
+
+        if (!(lookupVector(light, pos)))
+            throw ParseError("Missing position values for point light nb." + std::to_string(i));
+        if (!lookupColor(light, color))
+            color = {255, 255, 255};
+        if (!light.lookupValue("brightness", brightness)
+            || brightness > 1 || brightness < 0)
+            brightness = 1;
+        lightVector.push_back(rt::LightSource(pos, color, brightness));
+    }
+    return lightVector;
+}
+
+/* Calcul FOV: F=A/tan(a) ou F = distance de l'origine, A = écran.X / 2 et a = fov / 2*/
 rt::Camera RayConfig::readCamera(void)
 {
     const libconfig::Setting &camera = _cfg.getRoot()["camera"];
@@ -71,19 +105,15 @@ rt::Camera RayConfig::readCamera(void)
     rt::Point rotation;
     double fov;
 
-    if (!( lookupVector(camera["position"], position)))
+    if (!(lookupVector(camera, position, "position")))
         throw ParseError("Missing position values for camera.");
-    if (!( camera["resolution"].lookupValue("width", width)
+    if (!(camera["resolution"].lookupValue("width", width)
         && camera["resolution"].lookupValue("height", height)))
         throw ParseError("Missing resolution for camera.");
-    if (!( camera.lookupValue("fieldOfView", fov)))
+    if (!(camera.lookupValue("fieldOfView", fov)))
         throw ParseError("Missing FOV for camera.");
-    if (!( lookupVector(camera["resolution"], rotation))) {}
+    if (!(lookupVector(camera["resolution"], rotation))) {}
 
-    // std::cerr << "Camera screen will be put in " << position.x - (width / 2)
-    //     << "/" << position.y - (height / 2) << " and origin will be at " <<
-    //     (width / 2) / tan(((fov / 2) * M_PI) / 180) << " units from screen." << "\n A:" << (width / 2) <<
-    //     ", a:" << (fov / 2) << std::endl;
     return rt::Camera(
         rt::Point(position.x, position.y, position.z - ((width / 2) / tan(((fov / 2) * M_PI) / 180))),
         rt::Screen3D(
