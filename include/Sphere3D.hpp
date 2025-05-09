@@ -27,4 +27,5 @@ namespace rt
         double racinesPos(const double &a, const double &b, const double &c) const;
         double racinesNeg(const double &a, const double &b, const double &c) const;
     };
+    __global__ Point hits(const Sphere3D &s, const Ray3D &ray, int racine);
 }
