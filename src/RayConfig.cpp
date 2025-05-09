@@ -37,9 +37,9 @@ bool lookupColor(const libconfig::Setting &root, rt::Color &dest)
     }
 }
 
-bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const std::string &value="")
+bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char *value=NULL)
 {
-    if (value == "")
+    if (value == NULL)
         return root.lookupValue("x", point.x)
             && root.lookupValue("y", point.y)
             && root.lookupValue("z", point.z);
