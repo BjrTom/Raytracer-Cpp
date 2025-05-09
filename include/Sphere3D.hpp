@@ -17,7 +17,7 @@ namespace rt
             AObject3D(origin, color), radius(radius) {}
         ~Sphere3D() = default;
 
-        Point hits(const Ray3D &ray, int racine) const override;
+        bool hits(const Ray3D &ray, Point &hPoint, int racine) const;
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 

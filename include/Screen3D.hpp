@@ -9,8 +9,8 @@
 
 #include "IAObject3D.hpp"
 
-#define WIDTH 300
-#define HEIGHT 150
+#define WIDTH 150
+#define HEIGHT 75
 
 namespace rt
 {
@@ -21,7 +21,7 @@ namespace rt
             AObject3D(origin), width(width), height(height) {}
         ~Screen3D() override {}
 
-        Point hits(const Ray3D &, int) const override { return Point(); }
+        bool hits(const Ray3D &, Point &, int) const override { return false; }
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 

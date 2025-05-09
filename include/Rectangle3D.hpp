@@ -18,7 +18,7 @@ namespace rt
             const Color &color): AObject3D(origin, color), height(height), width(width), depth(depth) {}
         ~Rectangle3D() override {}
 
-        Point hits(const Ray3D &, int) const override { return Point(); }
+        bool hits(const Ray3D &, Point &, int) const override { return false; }
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 

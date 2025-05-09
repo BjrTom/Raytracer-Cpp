@@ -16,7 +16,7 @@ namespace rt
         LightSource(const Point &origin, const Color &color, float brightness):
             AObject3D(origin, color), brightness(brightness) {}
 
-        Point hits(const Ray3D &, int) const override { return Point(); }
+        bool hits(const Ray3D &, Point &, int) const override { return false; }
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 

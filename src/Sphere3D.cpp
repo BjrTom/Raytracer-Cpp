@@ -31,19 +31,21 @@ namespace rt
         return x;
     }
 
-    Point Sphere3D::hits(const Ray3D &ray, int racine) const
+    bool Sphere3D::hits(const Ray3D &ray, Point &hPoint, int racine) const
     {
-        Vector N = ray.origin - this->origin;
+        Vector N = this->origin - ray.origin;
 
         double a = ray.direction.dot(ray.direction);
-        double b = ray.direction.dot(N) * 2;
-        double c = N.dot(N) - this->radius * this->radius;
+        double b = ray.direction.dot(N) * -2;
+        double c = N.dot(N) - (this->radius * this->radius);
 
         double delta = this->discriminant(a, b, c);
         double k = racine == 1 ? this->racinesPos(a, b, c) : this->racinesNeg(a, b, c);
 
-        if (delta >= 0)
-            return Point(ray.origin + (ray.direction * k));
-        return Point(0, 0, 0);
+        if (delta >= 0) {
+            hPoint = (Point)(ray.origin + (ray.direction * k));
+            return true;
+        }
+        return false;
     }
 }

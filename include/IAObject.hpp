@@ -29,6 +29,7 @@ namespace rt
         OPEQ(-=, AObject, AObject) { this->x -= var.x; this->y -= var.y; this->z -= var.z; return *this; }
         OPEQ(*=, AObject, AObject) { this->x *= var.x; this->y *= var.y; this->z *= var.z; return *this; }
         OPEQ(/=, AObject, AObject) { this->x /= var.x; this->y /= var.y; this->z /= var.z; return *this; }
+        OPEQ(=, AObject, AObject) { this->x = var.x; this->y = var.y; this->z = var.z; return *this; }
 
         OPEQ(*=, AObject, double) { this->x *= var; this->y *= var; this->z *= var; return *this; }
         OPEQ(/=, AObject, double) { this->x /= var; this->y /= var; this->z /= var; return *this; }

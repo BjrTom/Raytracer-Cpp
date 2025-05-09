@@ -27,15 +27,21 @@ namespace rt
     {
         for (std::unique_ptr<IObject3D> &obj: objs) {
             for (LightSource &light: lights) {
-                Vector shadowVec = light.origin - hPoint;
-                Ray3D shadowRay(hPoint, shadowVec);
-                Point lightHPoint = obj->hits(shadowRay, 1);
-                if (std::abs(hPoint.x - lightHPoint.x) < 1
-                    && std::abs(hPoint.y - lightHPoint.y) < 1
-                    && std::abs(hPoint.z - lightHPoint.z) < 1) {
-                    color *= ambiantLight;
-                } else {
+                Vector shadowVec = hPoint - light.origin;
+                Ray3D shadowRay(light.origin, shadowVec);
+                Point lightHPoint;
+                if (not obj->hits(shadowRay, lightHPoint, 2))
+                    return;
+                if (std::abs(hPoint.x - lightHPoint.x) < 0.2
+                    && std::abs(hPoint.y - lightHPoint.y) < 0.2
+                    && std::abs(hPoint.z - lightHPoint.z) < 0.2) {
+                    std::cerr << "hPoint: " << hPoint.x << ", " <<  hPoint.y << ", " << hPoint.z << std::endl;
+                    std::cerr << "shadowVec: " << shadowVec.x << ", " <<  shadowVec.y << ", " << shadowVec.z << std::endl;
+                    std::cerr << "lightHPoint: " << lightHPoint.x << ", " <<  lightHPoint.y << ", " << lightHPoint.z << std::endl;
+                    std::cerr << std::endl << std::endl;
                     color *= light.brightness;
+                } else {
+                    color *= ambiantLight;
                 }
             }
         }
@@ -44,25 +50,26 @@ namespace rt
     void print()
     {
         Sphere3D s(Point(0, 0, 100), 10, (Color){255, 0, 0});
-        Screen3D rec({-100, -50, 300}, {200, 0, 0}, {0, 100, 0});
-        Point origin;
+        Screen3D rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
+        Point origin(0, 0, 0);
         Camera cam(origin, rec);
-        LightSource light(Point(0, 0, 200), Color{255, 255, 255}, 0.9);
-        float ambiant_light = 0.3;
+        LightSource light(Point(50, -70, 200), Color{255, 255, 255}, 1);
+        LightSource light2(Point(-50, 70, 200), Color{255, 255, 255}, 1);
+        float ambiant_light = 0.2;
 
         std::vector<std::unique_ptr<IObject3D>> objs;
-        objs.push_back(std::unique_ptr<IObject3D>(new Sphere3D(Point(0, 0, 100), 10, (Color){255, 0, 0})));
-        std::vector<LightSource> lights = {light};
+        objs.push_back(std::make_unique<Sphere3D>(Point(0, 0, 100), 10, (Color){255, 0, 0}));
+        std::vector<LightSource> lights = {light, light2};
         std::cout << "P3" << std::endl;
         std::cout << WIDTH << " " << HEIGHT << std::endl;
         std::cout << "255" << std::endl;
-        for (double y = 0; y < HEIGHT; y += 1) {    
+        for (double y = HEIGHT; y > 0; y -= 1) {    
             for (double x = 0; x < WIDTH; x += 1) {
                 Ray3D camRay = cam.ray(x, y);
                 // calcul de la couleur du pixel
-                Point hPoint = s.hits(camRay, 1);
+                Point hPoint;
                 Color color;
-                if (not hPoint.isZero()) {
+                if (s.hits(camRay, hPoint, 2)) {
                     color = s.color;
                     setColorBrightness(color, hPoint, objs, lights, ambiant_light);
                 }

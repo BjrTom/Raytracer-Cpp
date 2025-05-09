@@ -19,7 +19,7 @@ namespace rt
     class IObject3D {
     public:
         virtual ~IObject3D() = default;
-        virtual Point hits(const Ray3D &ray, int racine) const = 0;
+        virtual bool hits(const Ray3D &ray, Point &hPoint, int racine) const = 0;
         virtual void translate(const Vector &translation) = 0;
         virtual void transform(const Vector &transformation) = 0;
         virtual void rotate(const Vector &rotation) = 0;
