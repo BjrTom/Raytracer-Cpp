@@ -12,6 +12,7 @@ namespace rt
 {
     class Color {
         public:
+            Color(): r(0), g(0), b(0), a(255) {}
             Color(const int &r, const int &g, const int &b, const int &a = 255)
                 : r(r), g(g), b(b), a(a) {}
 

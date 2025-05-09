@@ -19,6 +19,7 @@ class RayConfig {
         RayConfig(const std::string &filename);
 
         std::vector<rt::Sphere3D> readSpheres(void);
+        rt::Camera readCamera(void);
 
         class FileError: public std::exception {
             public:

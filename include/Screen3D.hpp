@@ -22,7 +22,7 @@ namespace rt
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 
-        Point pointAt(double u, double v)
+        Point pointAt(double u, double v) const
         { return this->origin + (this->width * u + this->height * v); }
 
         Vector height;

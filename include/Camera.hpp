@@ -18,10 +18,11 @@ namespace rt
         Camera(const Point &origin, const Screen3D &screen):
             origin(origin), screen(screen) {}
 
-        Ray3D ray(double u, double v)
+        Ray3D ray(double u, double v) const
         { return Ray3D(this->origin, Vector(this->screen.pointAt(u, v) - this->origin)); }
 
         Point origin;
         Screen3D screen;
+        double fov;
     };
 }
