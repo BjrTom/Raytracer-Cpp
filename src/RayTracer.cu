@@ -5,30 +5,42 @@
 #include <iostream>
 #include <cmath>
 
-#include "Camera.hpp"
-#include "Point.hpp"
-#include "Vector.hpp"
-#include "Ray3D.hpp"
-#include "Sphere3D.hpp"
-#include "Rectangle3D.hpp"
-#include "Light.hpp"
+#include "Camera.cuh"
+#include "Point.cuh"
+#include "Vector.cuh"
+#include "Ray.cuh"
+#include "Sphere3D.cuh"
+#include "Rectangle3D.cuh"
+#include "Light.cuh"
 
 #include <iostream>
 #include <stdlib.h>
 
-__global__ void vectorAdd(rt::Color *array, rt::Sphere3D *s, rt::Camera *cam, rt::LightSource *light, int ratioX, int ratioY)
+
+namespace rt
+{
+    typedef struct raytracer_s {
+        Sphere3D sphere;
+        Camera cam;
+        LightSource light;
+    } raytracer_t;
+}
+
+__global__ void vectorAdd(rt::Color *array, rt::raytracer_t *data, int ratioX, int ratioY)
 {
     double x = threadIdx.x / ratioX;
     double y = blockIdx.x / ratioY;
 
-    rt::Point hpoint = s->hits(ray(*cam, x, y), 1);
-    rt::Color color = hpoint.isZero() ? rt::Color(0, 0, 0) : s->color;
+    rt::Point hpoint(data->sphere.hits(data->cam.ray(x, y), 1));
+    rt::Color color(hpoint.isZero() ? rt::Color(0, 0, 0) : data->sphere.color);
     if (not hpoint.isZero()) {
-        rt::Vector shadowVec(light->origin - hpoint);
-        rt::Ray3D shadowRay(hpoint, shadowVec);
-        rt::Point lightHPoint = s->hits(shadowRay, 1);
-        if (std::round(hpoint.x) == std::round(lightHPoint.x) && std::round(hpoint.y) == std::round(lightHPoint.y) && std::round(hpoint.z) == std::round(lightHPoint.z))
-            color *= light->brightness;
+        rt::Vector shadowVec(data->light.origin - hpoint);
+        rt::Ray shadowRay(hpoint, shadowVec);
+        rt::Point lightHPoint = data->sphere.hits(shadowRay, 1);
+        if (std::round(hpoint.x) == std::round(lightHPoint.x)
+            && std::round(hpoint.y) == std::round(lightHPoint.y)
+            && std::round(hpoint.z) == std::round(lightHPoint.z))
+            color *= data->light.brightness;
         else
             color *= 0.3;
     }
@@ -43,20 +55,24 @@ int main()
     rt::Camera cam(origin, rec);
     rt::LightSource light({0, 50, 50}, rt::Color(255, 255, 255), 1);
 
-    rt::Color *array = nullptr;
-    rt::Color *toto = (rt::Color *)malloc(sizeof(rt::Color) * 2000 * 2000);
+    rt::raytracer_t ray(s, cam, light);
+    rt::Color *array = (rt::Color *)malloc(sizeof(rt::Color) * 2000 * 2000);
 
-    cudaMalloc(&array, sizeof(rt::Color) * 2000 * 2000);
+    rt::raytracer_t *rayCuda(nullptr);
+    rt::Color *arrayCuda(nullptr);
 
-    vectorAdd<<<2000, 2000>>>(array, &s, &cam, &light, 2000, 2000);
+    cudaMalloc(&rayCuda, sizeof(rt::raytracer_t));
+    cudaMalloc(&arrayCuda, sizeof(rt::Color) * 2000 * 2000);
 
-    cudaMemcpy(array, toto, sizeof(rt::Color) * 2000 * 2000, cudaMemcpyDeviceToHost);
+    cudaMemcpy(rayCuda, &ray, sizeof(rt::raytracer_t), cudaMemcpyHostToDevice);
+    vectorAdd<<<2000, 2000>>>(arrayCuda, rayCuda, 2000, 2000);
+    cudaMemcpy(array, arrayCuda, sizeof(rt::Color) * 2000 * 2000, cudaMemcpyDeviceToHost);
 
     std::cout << "P3" << std::endl << "2000 2000" << std::endl << "255" << std::endl;
-
     for (size_t i = 0; i < 2000 * 2000; i += 1)
-        std::cout << toto[i][0] << " " << toto[i][1] << " " << toto[i][2] << std::endl;
+        std::cout << array[i][0] << " " << array[i][1] << " " << array[i][2] << std::endl;
 
-    cudaFree(array);
+    cudaFree(arrayCuda);
+    cudaFree(rayCuda);
     return 0;
 }

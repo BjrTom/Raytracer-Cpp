@@ -8,18 +8,18 @@
 #pragma once
 
 #include <array>
-#include "Point.hpp"
-#include "Vector.hpp"
-#include "Color.hpp"
+#include "Point.cuh"
+#include "Vector.cuh"
+#include "Color.cuh"
 
 namespace rt
 {
-    class Ray3D;
+    class Ray;
 
     class IObject3D {
     public:
         virtual ~IObject3D() = default;
-        virtual Point hits(const Ray3D &ray, int racine) const = 0;
+        virtual __device__ Point hits(const Ray &ray, int racine) const = 0;
         virtual void translate(const Vector &translation) = 0;
         virtual void transform(const Vector &transformation) = 0;
         virtual void rotate(const Vector &rotation) = 0;
@@ -27,7 +27,7 @@ namespace rt
 
     class AObject3D: virtual public IObject3D {
     protected:
-        AObject3D(): origin(Point()), color(0, 0, 0) {}
+        __device__ AObject3D(): origin(Point()), color(0, 0, 0) {}
         AObject3D(const Point &origin, const Color &color = {0, 0, 0}):
             origin(origin), color(color) {}
         ~AObject3D() override {}

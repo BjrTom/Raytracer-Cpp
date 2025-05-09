@@ -8,7 +8,6 @@ set(CMAKE_CXX_STANDARD 20)
 set(OUTPUT_FILE_NAME raytracer)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
-# include_directories(${PROJECT_SOURCE_DIR}/src)
 
 set(SRC
     src/Sphere3D.cu

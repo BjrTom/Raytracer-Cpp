@@ -7,9 +7,9 @@
 
 #pragma once
 
-#include "Screen3D.hpp"
-#include "Point.hpp"
-#include "Ray3D.hpp"
+#include "Screen3D.cuh"
+#include "Point.cuh"
+#include "Ray.cuh"
 
 namespace rt
 {
@@ -18,8 +18,8 @@ namespace rt
         Camera(const Point &origin, const Screen3D &screen):
             origin(origin), screen(screen) {}
 
-        Ray3D ray(double u, double v)
-        { return Ray3D(this->origin, Vector(this->screen.pointAt(u, v) - this->origin)); }
+        __device__ Ray ray(double u, double v)
+        { return Ray(this->origin, Vector(this->screen.pointAt(u, v) - this->origin)); }
 
         Point origin;
         Screen3D screen;

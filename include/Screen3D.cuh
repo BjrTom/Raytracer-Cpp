@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "IAObject3D.hpp"
+#include "IAObject3D.cuh"
 
 namespace rt
 {
@@ -18,11 +18,11 @@ namespace rt
             AObject3D(origin), height(height), width(width) {}
         ~Screen3D() override {}
 
-        Point hits(const Ray3D &, int) const override { return Point(); }
+        __device__ Point hits(const Ray &, int) const override { return Point(); }
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 
-        Point pointAt(double u, double v)
+        __device__ Point pointAt(double u, double v)
         { return this->origin + (this->width * u + this->height * v); }
 
         Vector height;

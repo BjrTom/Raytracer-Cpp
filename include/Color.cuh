@@ -11,7 +11,7 @@
 namespace rt {
     class Color {
         public:
-            Color(const double &r, const double &g, const double &b, const double &a = 255)
+            __host__ __device__ Color(const double &r, const double &g, const double &b, const double &a = 255)
                 : r(r), g(g), b(b), a(a) {}
 
         double r, g, b, a;
@@ -29,7 +29,7 @@ namespace rt {
             return Color(r * value, g * value, b * value);
         }
 
-        Color &operator*=(float value) {
+        __device__ Color &operator*=(float value) {
             r *= value;
             g *= value;
             b *= value;
