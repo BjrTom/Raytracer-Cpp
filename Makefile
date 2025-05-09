@@ -7,15 +7,17 @@
 
 CXX			=	g++
 
-CXXFLAGS	+=  -std=c++20 -Wall -Wextra -Werror
+CXXFLAGS	+=  -std=c++20 -Wall -Wextra
 
 CPPFLAGS	+=	-iquote include
+
+LDFLAGS		=	-lconfig++
 
 RM			?=	rm -f
 
 NAME		=	raytracer
 
-SRC			=	Main.cpp Sphere3D.cpp IAObject.cpp
+SRC			=	Main.cpp Sphere3D.cpp IAObject.cpp RayConfig.cpp
 
 SRC			:=	$(addprefix src/, $(SRC))
 
@@ -25,7 +27,7 @@ OBJ			=	$(SRC:.cpp=.o)
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	$(CXX) -o $@ $^
+	$(CXX) -o $@ $^ $(LDFLAGS)
 
 clean:
 	$(RM) $(OBJ)

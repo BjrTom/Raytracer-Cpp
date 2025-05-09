@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include <array>
 #include "Point.hpp"
 #include "Vector.hpp"
 #include "Color.hpp"
