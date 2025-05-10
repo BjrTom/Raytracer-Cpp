@@ -82,6 +82,9 @@ namespace rt
         float ambiant_light = 0.05;
         double height = scene.cam.screen.height.y;
         double width = scene.cam.screen.width.x;
+        size_t index = 0;
+        bool hasHit = false;
+        Point firstHPoint;
 
         std::cout << "P3" << std::endl;
         std::cout << width << " " << height << std::endl;
@@ -90,14 +93,22 @@ namespace rt
             for (double x = 0; x < width ; x += 1) {
                 Ray3D camRay = scene.cam.ray(x, y, width, height);
                 // calcul de la couleur du pixel
-                Point hPoint;
+                double vecLenght = 0;
                 Color color;
-                for (std::unique_ptr<rt::IObject3D> &obj: scene.objs) {
-                    if (obj->hits(camRay, hPoint, 2)) {
-                        color = obj->getColor();
-                        setColorBrightness(color, hPoint, scene, obj, ambiant_light);
-                        break;
+                for (size_t i = 0; i < scene.objs.size(); ++i) {
+                    Point hPoint;
+                    if (scene.objs[i]->hits(camRay, hPoint, 2)) {
+                        if (vecLenght == 0 || Vector(hPoint - scene.cam.origin).length() < vecLenght) {
+                            color = scene.objs[i]->getColor();
+                            index = i;
+                            hasHit = true;
+                            firstHPoint = hPoint;
+                            vecLenght =  Vector(hPoint - scene.cam.origin).length();
+                        }
                     }
+                }
+                if (hasHit) {
+                    setColorBrightness(color, firstHPoint, scene, scene.objs[index], ambiant_light);
                 }
                 std::cout << color << std::endl;
             }
@@ -130,7 +141,8 @@ int main()
         std::cout << "No Cam " << e.what() << std::endl;
     }
     rt::Scene scene(objs, lights, cam);
-    std::cerr << "resolution: " <<  cam.screen.width.x << ", " << cam.screen.height.y << std::endl << std::endl << std::endl;
+    std::cerr << "resolution: " <<  cam.screen.width.x << ", " << cam.screen.height.y << std::endl << std::endl;
+
     rt::print(scene);
     return 0;
 }
