@@ -10,6 +10,7 @@
 #include <cmath>
 #include <vector>
 #include <memory>
+#include <unistd.h>
 
 #include "Camera.hpp"
 #include "Point.hpp"
@@ -121,8 +122,8 @@ namespace rt
 bool checkArgs(int argc, char **argv) {
     if (argc < 2 || access(argv[1], F_OK) == -1 ||
         std::string(argv[1]) == "-help") {
-        std::cout << "USAGE: ./raytracer <SCENE_FILE>\n"
-        "  SCENE_FILE: scene configuration" << std::endl;
+        std::cout << "USAGE: ./raytracer <SCENE_FILE>" << std::endl
+        << "  SCENE_FILE: scene configuration" << std::endl;
         return false;
     }
     return true;
