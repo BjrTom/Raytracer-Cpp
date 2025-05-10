@@ -37,7 +37,16 @@ namespace rt {
             b *= value;
             return *this;
         }
+
+        bool operator==(const Color &value) const {
+            return (this->r == value.r && this->g == value.g && this->b == value.b);
+        }
+
+        friend std::ostream &operator<<(std::ostream &stream, const rt::Color &color) {
+            return stream << color.r << " " << color.g << " " << color.b;
+        }
     };
 }
+
 
 #endif /* !COLOR_HPP_ */

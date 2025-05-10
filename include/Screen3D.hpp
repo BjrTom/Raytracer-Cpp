@@ -9,8 +9,8 @@
 
 #include "IAObject3D.hpp"
 
-#define WIDTH 150
-#define HEIGHT 75
+#define WIDTH 192
+#define HEIGHT 108
 
 namespace rt
 {

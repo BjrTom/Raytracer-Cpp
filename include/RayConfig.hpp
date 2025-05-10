@@ -22,8 +22,8 @@ class RayConfig {
     public:
         RayConfig(const std::string &filename);
 
-        std::vector<rt::Sphere3D> readSpheres(void);
-        std::vector<rt::LightSource> readLights(void);
+        void readSpheres(std::vector<std::unique_ptr<rt::IObject3D>> &objs);
+        void readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights);
         rt::Camera readCamera(void);
 
         class FileError: public std::exception {

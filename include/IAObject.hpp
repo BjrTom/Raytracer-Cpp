@@ -8,7 +8,7 @@
 #pragma once
 
 #define OP(sign, ret, type) ret operator sign(const type &var) const
-#define OPEQ(sign, ret, type) ret &operator sign(const type & var)
+#define OPEQ(sign, ret, type) ret &operator sign(const type &var)
 
 namespace rt
 {
@@ -37,8 +37,12 @@ namespace rt
         OP(==, bool, AObject) { return (this->x == var.x && this->y == var.y && this->z == var.z); }
         OP(!=, bool, AObject) { return !(*this == var); }
 
+        friend std::ostream &operator<<(std::ostream &stream, const rt::AObject &obj)
+        { return stream << obj.x << ", " << obj.y << ", " <<  obj.z; }
+
         double x;
         double y;
         double z;
     };
 }
+
