@@ -14,6 +14,7 @@
 #include "Camera.hpp"
 #include "Point.hpp"
 #include "Vector.hpp"
+#include "Plane.hpp"
 #include "Ray3D.hpp"
 #include "Sphere3D.hpp"
 #include "Rectangle3D.hpp"
@@ -69,7 +70,7 @@ namespace rt
                 && std::abs(hPoint.z - lightHPoint.z) < ERROR_MARGIN) {
                 if (not isBlocked(scene, shadowRay, obj, light)) {
                     incidence = getIncidence(hPoint - obj->getOrigin(), shadowVec) - 90;
-                    pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness 
+                    pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
                         ? light->brightness * (incidence / 90) : pixelBrightness;
                 }
             }
@@ -77,12 +78,13 @@ namespace rt
         color *= pixelBrightness;
     }
 
-    void print(Scene scene)
+    void print(Scene &scene)
     {
-        float ambiant_light = 0.05;
+        float ambiant_light = 0.30;
         double height = scene.cam.screen.height.y;
         double width = scene.cam.screen.width.x;
         size_t index = 0;
+        scene.objs.push_back(std::make_unique<Plane>(Color(100,100,230), Vector(1, 0, 0), Point(-40, 0, 0)));
         bool hasHit = false;
         Point firstHPoint;
 
@@ -116,9 +118,21 @@ namespace rt
     }
 }
 
-int main()
+bool checkArgs(int argc, char **argv) {
+    if (argc < 2 || access(argv[1], F_OK) == -1 ||
+        std::string(argv[1]) == "-help") {
+        std::cout << "USAGE: ./raytracer <SCENE_FILE>\n"
+        "  SCENE_FILE: scene configuration" << std::endl;
+        return false;
+    }
+    return true;
+}
+
+int main(int argc, char **argv)
 {
-    RayConfig rconf("config/subjectScene.cfg");
+    if (!checkArgs(argc, argv))
+        return 84;
+    RayConfig rconf(argv[1]);
     std::vector<std::unique_ptr<rt::IObject3D>> objs;
     std::vector<std::unique_ptr<rt::LightSource>> lights;
     rt::Screen3D rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
