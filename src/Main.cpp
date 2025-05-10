@@ -21,48 +21,39 @@
 #include "Rectangle3D.hpp"
 #include "Light.hpp"
 #include "Scene.hpp"
-
 #include "RayConfig.hpp"
+#include "Hittable.hpp"
 
 #define ERROR_MARGIN 0.1
 
 namespace rt
 {
 
-    double toDegree(double rad) { return rad * 180 / M_PI; }
-
-    double toRadian(double deg) { return deg * M_PI / 180; }
-
-    bool isBlocked(const Scene &scene, Ray3D &shadowRay, 
-        const std::unique_ptr<rt::IObject3D> &obj, std::unique_ptr<LightSource> &light)
+    bool isBlocked(const Scene &scene, Ray3D &shadowRay,
+        const std::unique_ptr<rt::Hittable> &obj, std::unique_ptr<LightSource> &light)
     {
-        for (std::unique_ptr<IObject3D> &otherObj: scene.objs) {
-            if (otherObj->getColor() == obj->getColor() 
+        for (std::unique_ptr<Hittable> &otherObj: scene.objs) {
+            if (otherObj->getColor() == obj->getColor()
                 && otherObj->getOrigin() == obj->getOrigin()) {
                 continue;
             }
             Point blockPoint;
             if (otherObj->hits(shadowRay, blockPoint, 2)
-                && Vector(blockPoint - light->origin).length() < shadowRay.direction.length())
+                && Vector(blockPoint - light->getOrigin()).length() < shadowRay.direction.length())
                 return true;
         }
         return false;
     }
 
-    double getIncidence(const Vector &normal, const Vector &shadowVec)
-    {
-        return toDegree(std::acos(normal.dot(shadowVec) / (normal.length() * shadowVec.length())));
-    }
-
     void setColorBrightness(Color &color, const Point &hPoint,
-        const Scene &scene, const std::unique_ptr<rt::IObject3D> &obj, double ambiantLight)
+        const Scene &scene, const std::unique_ptr<rt::Hittable> &obj, double ambiantLight)
     {
         float pixelBrightness = ambiantLight;
         double incidence = 0;
 
         for (std::unique_ptr<LightSource> &light: scene.lights) {
-            Vector shadowVec = hPoint - light->origin;
-            Ray3D shadowRay(light->origin, shadowVec);
+            Vector shadowVec = hPoint - light->getOrigin();
+            Ray3D shadowRay(light->getOrigin(), shadowVec);
             Point lightHPoint;
             if (not obj->hits(shadowRay, lightHPoint, 2))
                 return;
@@ -70,7 +61,7 @@ namespace rt
                 && std::abs(hPoint.y - lightHPoint.y) < ERROR_MARGIN
                 && std::abs(hPoint.z - lightHPoint.z) < ERROR_MARGIN) {
                 if (not isBlocked(scene, shadowRay, obj, light)) {
-                    incidence = getIncidence(hPoint - obj->getOrigin(), shadowVec) - 90;
+                    incidence = obj->getNormal(hPoint).getIncidence(shadowVec) - 90;
                     pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
                         ? light->brightness * (incidence / 90) : pixelBrightness;
                 }
@@ -85,7 +76,6 @@ namespace rt
         double height = scene.cam.screen.height.y;
         double width = scene.cam.screen.width.x;
         size_t index = 0;
-        scene.objs.push_back(std::make_unique<Plane>(Color(100,100,230), Vector(1, 0, 0), Point(-40, 0, 0)));
         bool hasHit = false;
         Point firstHPoint;
 
@@ -134,7 +124,7 @@ int main(int argc, char **argv)
     if (!checkArgs(argc, argv))
         return 84;
     RayConfig rconf(argv[1]);
-    std::vector<std::unique_ptr<rt::IObject3D>> objs;
+    std::vector<std::unique_ptr<rt::Hittable>> objs;
     std::vector<std::unique_ptr<rt::LightSource>> lights;
     rt::Screen3D rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
     rt::Point origin(0, 0, 0);
@@ -143,21 +133,24 @@ int main(int argc, char **argv)
     try {
         rconf.readSpheres(objs);
     } catch (libconfig::SettingNotFoundException &e) {
-        std::cout << "No spheres" << e.what() << std::endl;
+        std::cerr << "No spheres" << e.what() << std::endl;
+    }
+    try {
+        rconf.readPlans(objs);
+    } catch (libconfig::SettingNotFoundException &e) {
+        std::cerr << "No Plans " << e.what() << std::endl;
     }
     try {
         rconf.readLights(lights);
     } catch (libconfig::SettingNotFoundException &e) {
-        std::cout << "No Lights " << e.what() << std::endl;
+        std::cerr << "No Lights " << e.what() << std::endl;
     }
     try {
         cam = rconf.readCamera();
     } catch (libconfig::SettingNotFoundException &e) {
-        std::cout << "No Cam " << e.what() << std::endl;
+        std::cerr << "No Cam " << e.what() << std::endl;
     }
     rt::Scene scene(objs, lights, cam);
-    std::cerr << "resolution: " <<  cam.screen.width.x << ", " << cam.screen.height.y << std::endl << std::endl;
-
     rt::print(scene);
     return 0;
 }

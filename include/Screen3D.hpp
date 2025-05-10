@@ -21,7 +21,6 @@ namespace rt
             AObject3D(origin), width(width), height(height) {}
         ~Screen3D() override {}
 
-        bool hits(const Ray3D &, Point &, int) const override { return false; }
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 

@@ -18,12 +18,12 @@ namespace rt
     class IObject3D {
     public:
         virtual ~IObject3D() = default;
-        virtual bool hits(const Ray3D &ray, Point &hPoint, int racine) const = 0;
         virtual void translate(const Vector &translation) = 0;
         virtual void transform(const Vector &transformation) = 0;
         virtual void rotate(const Vector &rotation) = 0;
-        virtual Color getColor() = 0;
-        virtual Point getOrigin() = 0;
+
+        virtual Color getColor() const = 0;
+        virtual Point getOrigin() const = 0;
     };
 
     class AObject3D: virtual public IObject3D {
@@ -32,12 +32,14 @@ namespace rt
         AObject3D(const Point &origin, const Color &color = {0, 0, 0}):
             origin(origin), color(color) {}
         ~AObject3D() override {}
-    public:
-        void translate(const Vector &var) override { this->origin += var; }
-        Color getColor() { return this->color; }  
-        Point getOrigin() { return this->origin; }
 
         Point origin;
         Color color;
+        // Point center;
+
+    public:
+        void translate(const Vector &var) override { this->origin += var; }
+        Point getOrigin() const { return this->origin; }
+        Color getColor() const { return this->color; } 
     };
 }

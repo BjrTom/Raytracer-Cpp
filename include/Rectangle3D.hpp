@@ -8,19 +8,20 @@
 #pragma once
 
 #include "IAObject3D.hpp"
+#include "Hittable.hpp"
 
 namespace rt
 {
-    class Rectangle3D: virtual public AObject3D {
+    class Rectangle3D: virtual public Hittable  {
     public:
-        Rectangle3D(): AObject3D() {}
         Rectangle3D(const Point &origin, const Vector &height, const Vector &width, const Vector &depth,
-            const Color &color): AObject3D(origin, color), height(height), width(width), depth(depth) {}
+            const Color &color): Hittable (origin, color), height(height), width(width), depth(depth) {}
         ~Rectangle3D() override {}
 
         bool hits(const Ray3D &, Point &, int) const override { return false; }
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
+        Vector getNormal(const Point &) const { return Vector(); }
 
         Vector height;
         Vector width;

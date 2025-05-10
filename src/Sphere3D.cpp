@@ -17,7 +17,7 @@ namespace rt
 
     bool Sphere3D::hits(const Ray3D &ray, Point &hPoint, int racine) const
     {
-        Vector N = this->origin - ray.origin;
+        Vector N = this->origin - ray.getOrigin();
 
         double a = ray.direction.dot(ray.direction);
         double b = ray.direction.dot(N) * -2;
@@ -27,7 +27,7 @@ namespace rt
 
         if (delta >= 0) {
             double k = (-b + (racine == 1 ? std::sqrt(delta) : -std::sqrt(delta))) / (2 * a);
-            hPoint = (Point)(ray.origin + (ray.direction * k));
+            hPoint = (Point)(ray.getOrigin() + (ray.direction * k));
             return true;
         }
         return false;

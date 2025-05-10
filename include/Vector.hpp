@@ -10,6 +10,9 @@
 #include <cmath>
 #include "IAObject.hpp"
 
+#define TO_DEGREE(var) (var * 180 / M_PI)
+#define TO_RADIAN(var) (var * M_PI / 180)
+
 namespace rt
 {
     class Vector: virtual public AObject {
@@ -30,6 +33,9 @@ namespace rt
 
         Vector normalize()
         { return *this / this->length(); }
+
+        double getIncidence(const Vector &shadowVec) const
+        { return TO_DEGREE(std::acos(this->dot(shadowVec) / (this->length() * shadowVec.length()))); }
 
         OP(+, Vector, AObject) { return Vector(this->x + var.x, this->y + var.y, this->z + var.z); }
         OP(-, Vector, AObject) { return Vector(this->x - var.x, this->y - var.y, this->z - var.z); }

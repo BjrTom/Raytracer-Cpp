@@ -17,13 +17,14 @@
 #include "Light.hpp"
 
 #include "Sphere3D.hpp"
+#include "Plane.hpp"
 
 class RayConfig {
     public:
         RayConfig(const std::string &filename);
 
-        void readSpheres(std::vector<std::unique_ptr<rt::IObject3D>> &objs);
-        void readPlans(std::vector<std::unique_ptr<rt::IObject3D>> &objs);
+        void readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs);
+        void readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs);
         void readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights);
         rt::Camera readCamera(void);
 
