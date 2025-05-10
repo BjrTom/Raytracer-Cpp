@@ -20,15 +20,15 @@ namespace rt
         colour = ColourValue;
     }
     */
-        Plane(const Color &color, const Vector &axis):
-            AObject3D({0, 0, 0}, color), axis(axis) {}
+        Plane(const Color &color, const Vector &normal, const Point &origin):
+            AObject3D(origin, color), normal(normal) {}
         ~Plane() = default;
 
         bool hits(const Ray3D &ray, Point &hPoint, int) const;
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 
-        Vector axis;
+        Vector normal;
     private:
     };
 }
