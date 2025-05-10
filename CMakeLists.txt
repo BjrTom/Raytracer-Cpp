@@ -4,16 +4,18 @@ project(Raytracer LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 
-set(OUTPUT_FILE_NAME raytracer)
-
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
 set(SRC
+    src/Main.cpp
+    src/RayConfig.cpp
     src/Sphere3D.cpp
     src/IAObject.cpp
-    src/Main.cpp
+    src/Plane.cpp
 )
 
 add_compile_options(-Wall -Wextra -Werror)
 
-add_executable(${OUTPUT_FILE_NAME} ${SRC})
+add_executable(raytracer ${SRC})
+
+target_link_libraries(raytracer config++)

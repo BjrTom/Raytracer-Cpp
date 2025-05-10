@@ -72,6 +72,25 @@ void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::IObject3D>> &objs)
     }
 }
 
+// void RayConfig::readPlans(std::vector<std::unique_ptr<rt::IObject3D>> &objs)
+// {
+//     // { axis = "Y"; position = -20; color = { r = 64; g = 64; b = 255; }; }
+//     const libconfig::Setting &planes = _cfg.getRoot()["primitives"]["planes"];
+
+//     for(int i = 0; i < planes.getLength(); ++i) {
+//         const libconfig::Setting &sphere = planes[i];
+//         rt::Point pos;
+//         rt::Color color;
+//         double r;
+
+//         if (!( lookupVector(sphere, pos) && sphere.lookupValue("r", r)))
+//             throw ParseError("Missing position values for sphere nb." + std::to_string(i));
+//         if (!lookupColor(sphere, color))
+//             throw ParseError("Missing or invalid color values for sphere nb." + std::to_string(i));
+//         objs.push_back(std::make_unique<rt::Sphere3D>(pos, r, color));
+//     }
+// }
+
 void RayConfig::readLights(std::vector<std::unique_ptr<rt::LightSource>> &lightsObjs)
 {
     const libconfig::Setting &lights = _cfg.getRoot()["lights"]["point"];

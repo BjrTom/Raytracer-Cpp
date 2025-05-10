@@ -15,22 +15,6 @@ namespace rt
     double Sphere3D::discriminant(const double &a, const double &b, const double &c) const
     { return std::pow(b, 2) - 4 * a * c; }
 
-    double Sphere3D::racinesPos(const double &a, const double &b, const double &c) const
-    {
-        double delta = discriminant(a, b, c);
-        double x = (-b + std::sqrt(delta)) / (2 * a);
-
-        return x;
-    }
-
-    double Sphere3D::racinesNeg(const double &a, const double &b, const double &c) const
-    {
-        double delta = discriminant(a, b, c);
-        double x = (-b - std::sqrt(delta)) / (2.0 * a);
-
-        return x;
-    }
-
     bool Sphere3D::hits(const Ray3D &ray, Point &hPoint, int racine) const
     {
         Vector N = this->origin - ray.origin;
@@ -40,9 +24,9 @@ namespace rt
         double c = N.dot(N) - (this->radius * this->radius);
 
         double delta = this->discriminant(a, b, c);
-        double k = racine == 1 ? this->racinesPos(a, b, c) : this->racinesNeg(a, b, c);
 
         if (delta >= 0) {
+            double k = (-b + (racine == 1 ? std::sqrt(delta) : -std::sqrt(delta))) / (2 * a);
             hPoint = (Point)(ray.origin + (ray.direction * k));
             return true;
         }

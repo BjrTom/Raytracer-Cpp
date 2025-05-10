@@ -23,6 +23,7 @@ class RayConfig {
         RayConfig(const std::string &filename);
 
         void readSpheres(std::vector<std::unique_ptr<rt::IObject3D>> &objs);
+        void readPlans(std::vector<std::unique_ptr<rt::IObject3D>> &objs);
         void readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights);
         rt::Camera readCamera(void);
 
