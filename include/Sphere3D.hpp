@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include "Ray3D.hpp"
 #include "Hittable.hpp"
 
 namespace rt
@@ -18,15 +17,13 @@ namespace rt
             Hittable(origin, color), radius(radius) {}
         ~Sphere3D() = default;
 
-        bool hits(const Ray3D &ray, Point &hPoint, int racine) const;
+        bool hits(const Ray3D &ray, Point &hPoint, int racine) const override;
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 
-        Vector getNormal(const Point &hPoint) const
+        Vector getNormal(const Point &hPoint) const override
         { return hPoint - this->origin; }
 
         double radius;
-    private:
-        double discriminant(const double &a, const double &b, const double &c) const;
     };
 }

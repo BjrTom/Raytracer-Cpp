@@ -17,7 +17,7 @@ RayConfig::RayConfig(const std::string &filename): _filename(filename)
 {
     try {
         this->_cfg.readFile(filename.c_str());
-    } catch(const libconfig::FileIOException &fioex) {
+    } catch(const libconfig::FileIOException &) {
         throw FileError("I/O error while reading file: " + filename);
     } catch(const libconfig::ParseException &pex) {
         throw FileError("Parse error at " + std::string(pex.getFile()) + ":"
@@ -26,7 +26,6 @@ RayConfig::RayConfig(const std::string &filename): _filename(filename)
     _cfg.setAutoConvert(true);
 }
 
-// Reads rt::Color if possible
 bool lookupColor(const libconfig::Setting &root, rt::Color &dest)
 {
     try {
@@ -34,14 +33,14 @@ bool lookupColor(const libconfig::Setting &root, rt::Color &dest)
         root["color"].lookupValue("g", dest.g);
         root["color"].lookupValue("b", dest.b);
         return true;
-    } catch (libconfig::SettingNotFoundException &e) {
+    } catch (libconfig::SettingNotFoundException &) {
         return false;
     }
 }
 
-bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char *value=NULL)
+bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char *value=nullptr)
 {
-    if (value == NULL)
+    if (value == nullptr)
         return root.lookupValue("x", point.x)
             && root.lookupValue("y", point.y)
             && root.lookupValue("z", point.z);
@@ -50,13 +49,12 @@ bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char
         root[value].lookupValue("y", point.y);
         root[value].lookupValue("z", point.z);
         return true;
-    } catch (libconfig::SettingNotFoundException &e) {
+    } catch (libconfig::SettingNotFoundException &) {
         return false;
     }
 }
 
-void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs)
-{
+void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs) const {
     const libconfig::Setting &spheres = _cfg.getRoot()["primitives"]["spheres"];
 
     for(int i = 0; i < spheres.getLength(); ++i) {
@@ -73,10 +71,7 @@ void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs)
     }
 }
 
-// scene.objs.push_back(std::make_unique<Plane>(Color(119,158,219), Vector(0, 0, 1), Point(0, 0, 200)));
-// { axis = "Y"; position = -20; color = { r = 64; g = 64; b = 255; }; }
-void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs)
-{
+void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs) const {
     const libconfig::Setting &planes = _cfg.getRoot()["primitives"]["planes"];
 
     for(int i = 0; i < planes.getLength(); ++i) {
@@ -93,8 +88,7 @@ void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs)
     }
 }
 
-void RayConfig::readLights(std::vector<std::unique_ptr<rt::LightSource>> &lightsObjs)
-{
+void RayConfig::readLights(std::vector<std::unique_ptr<rt::LightSource>> &lightsObjs) const {
     const libconfig::Setting &lights = _cfg.getRoot()["lights"]["point"];
 
     for(int i = 0; i < lights.getLength(); ++i) {
@@ -114,9 +108,7 @@ void RayConfig::readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights
     }
 }
 
-/* Calcul FOV: F=A/tan(a) ou F = distance de l'origine, A = écran.X / 2 et a = fov / 2*/
-rt::Camera RayConfig::readCamera(void)
-{
+rt::Camera RayConfig::readCamera() const {
     const libconfig::Setting &camera = _cfg.getRoot()["camera"];
     double width, height;
     rt::Point position;
@@ -132,10 +124,10 @@ rt::Camera RayConfig::readCamera(void)
         throw ParseError("Missing FOV for camera.");
     if (!(lookupVector(camera["resolution"], rotation))) {}
 
-    return rt::Camera(
+    return {
         rt::Point(position.x, position.y, position.z),
         rt::Screen3D(
             {position.x - (width / 2),  position.y - (height / 2),  position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
             {width, 0, 0}, {0, height, 0})
-        );
+        };
 }

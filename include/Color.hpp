@@ -20,7 +20,7 @@ namespace rt {
 
         double r, g, b, a;
 
-        double operator[](int value) {
+        double operator[](const int value) const {
             switch (value) {
             case 0: return r;
             case 1: return g;
@@ -29,8 +29,8 @@ namespace rt {
             default: return -1;
         }}
 
-        Color operator*(float value) {
-            return Color(r * value, g * value, b * value);
+        Color operator*(float value) const {
+            return {r * value, g * value, b * value};
         }
 
         Color &operator*=(float value) {

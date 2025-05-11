@@ -23,7 +23,7 @@ namespace rt
         ~Vector() override {};
 
         Vector round() const
-        { return Vector(std::round(this->x), std::round(this->y), std::round(this->z)); }
+        { return {std::round(this->x), std::round(this->y), std::round(this->z)}; }
 
         double length() const
         { return std::sqrt(std::pow(this->x, 2) + std::pow(this->y, 2) + std::pow(this->z, 2)); }
@@ -31,19 +31,19 @@ namespace rt
         double dot(Vector const &var) const
         { return (this->x * var.x) + (this->y * var.y) + (this->z * var.z); }
 
-        Vector normalize()
+        Vector normalize() const
         { return *this / this->length(); }
 
         double getIncidence(const Vector &shadowVec) const
         { return TO_DEGREE(std::acos(this->dot(shadowVec) / (this->length() * shadowVec.length()))); }
 
-        OP(+, Vector, AObject) { return Vector(this->x + var.x, this->y + var.y, this->z + var.z); }
-        OP(-, Vector, AObject) { return Vector(this->x - var.x, this->y - var.y, this->z - var.z); }
-        OP(*, Vector, AObject) { return Vector(this->x * var.x, this->y * var.y, this->z * var.z); }
-        OP(/, Vector, AObject) { return Vector(this->x / var.x, this->y / var.y, this->z / var.z); }
+        OP(+, Vector, AObject) { return {this->x + var.x, this->y + var.y, this->z + var.z}; }
+        OP(-, Vector, AObject) { return {this->x - var.x, this->y - var.y, this->z - var.z}; }
+        OP(*, Vector, AObject) { return {this->x * var.x, this->y * var.y, this->z * var.z}; }
+        OP(/, Vector, AObject) { return {this->x / var.x, this->y / var.y, this->z / var.z}; }
 
-        OP(*, Vector, double) { return Vector(this->x * var, this->y * var, this->z * var); }
-        OP(/, Vector, double) { return Vector(this->x / var, this->y / var, this->z / var); }
+        OP(*, Vector, double) { return {this->x * var, this->y * var, this->z * var}; }
+        OP(/, Vector, double) { return {this->x / var, this->y / var, this->z / var}; }
 
         OP(==, bool, Vector) { return (this->x == var.x && this->y == var.y && this->z == var.z); }
         OP(!=, bool, Vector) { return !(*this == var); }

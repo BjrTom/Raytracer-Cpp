@@ -31,7 +31,7 @@ namespace rt
         AObject3D(): origin(Point()), color(0, 0, 0) {}
         AObject3D(const Point &origin, const Color &color = {0, 0, 0}):
             origin(origin), color(color) {}
-        ~AObject3D() override {}
+        ~AObject3D() override = default;
 
         Point origin;
         Color color;
@@ -39,7 +39,7 @@ namespace rt
 
     public:
         void translate(const Vector &var) override { this->origin += var; }
-        Point getOrigin() const { return this->origin; }
-        Color getColor() const { return this->color; } 
+        Point getOrigin() const override { return this->origin; }
+        Color getColor() const override { return this->color; }
     };
 }

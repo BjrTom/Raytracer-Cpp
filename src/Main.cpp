@@ -15,9 +15,7 @@
 #include "Camera.hpp"
 #include "Point.hpp"
 #include "Vector.hpp"
-#include "Plane.hpp"
 #include "Ray3D.hpp"
-#include "Sphere3D.hpp"
 #include "Rectangle3D.hpp"
 #include "Light.hpp"
 #include "Scene.hpp"
@@ -29,10 +27,10 @@
 namespace rt
 {
 
-    bool isBlocked(const Scene &scene, Ray3D &shadowRay,
-        const std::unique_ptr<rt::Hittable> &obj, std::unique_ptr<LightSource> &light)
+    bool isBlocked(const Scene &scene, const Ray3D &shadowRay,
+        const std::unique_ptr<rt::Hittable> &obj, const std::unique_ptr<LightSource> &light)
     {
-        for (std::unique_ptr<Hittable> &otherObj: scene.objs) {
+        for (const std::unique_ptr<Hittable> &otherObj: scene.objs) {
             if (otherObj->getColor() == obj->getColor()
                 && otherObj->getOrigin() == obj->getOrigin()) {
                 continue;
@@ -48,7 +46,7 @@ namespace rt
     void setColorBrightness(Color &color, const Point &hPoint,
         const Scene &scene, const std::unique_ptr<rt::Hittable> &obj, double ambiantLight)
     {
-        float pixelBrightness = ambiantLight;
+        double pixelBrightness = ambiantLight;
         double incidence = 0;
 
         for (std::unique_ptr<LightSource> &light: scene.lights) {
@@ -70,11 +68,10 @@ namespace rt
         color *= pixelBrightness;
     }
 
-    void print(Scene &scene)
+    void print(const Scene &scene)
     {
-        float ambiant_light = 0.30;
-        double height = scene.cam.screen.height.y;
-        double width = scene.cam.screen.width.x;
+        const double height = scene.cam.screen.height.y;
+        const double width = scene.cam.screen.width.x;
         size_t index = 0;
         bool hasHit = false;
         Point firstHPoint;
@@ -101,7 +98,7 @@ namespace rt
                     }
                 }
                 if (hasHit) {
-                    setColorBrightness(color, firstHPoint, scene, scene.objs[index], ambiant_light);
+                    setColorBrightness(color, firstHPoint, scene, scene.objs[index], 0.30);
                 }
                 std::cout << color << std::endl;
             }
@@ -123,11 +120,11 @@ int main(int argc, char **argv)
 {
     if (!checkArgs(argc, argv))
         return 84;
-    RayConfig rconf(argv[1]);
+    const RayConfig rconf(argv[1]);
     std::vector<std::unique_ptr<rt::Hittable>> objs;
     std::vector<std::unique_ptr<rt::LightSource>> lights;
-    rt::Screen3D rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
-    rt::Point origin(0, 0, 0);
+    const rt::Screen3D rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
+    const rt::Point origin(0, 0, 0);
     rt::Camera cam(origin, rec);
 
     try {
@@ -150,7 +147,7 @@ int main(int argc, char **argv)
     } catch (libconfig::SettingNotFoundException &e) {
         std::cerr << "No Cam " << e.what() << std::endl;
     }
-    rt::Scene scene(objs, lights, cam);
+    const rt::Scene scene(objs, lights, cam);
     rt::print(scene);
     return 0;
 }

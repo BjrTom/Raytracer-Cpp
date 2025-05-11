@@ -11,9 +11,9 @@
 
 namespace rt
 {
-    class LightSource: virtual public AObject3D {
+    class LightSource final : virtual public AObject3D {
     public:
-        LightSource(const Point &origin, const Color &color, float brightness):
+        LightSource(const Point &origin, const Color &color, const float brightness):
             AObject3D(origin, color), brightness(brightness) {}
 
         void transform(const Vector &) override {}

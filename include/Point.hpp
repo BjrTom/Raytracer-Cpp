@@ -13,7 +13,7 @@
 
 namespace rt
 {
-    class Point: virtual public AObject {
+    class Point final : virtual public AObject {
     public:
         Point(): AObject() {}
         Point(AObject const &obj): AObject(obj) {}
@@ -21,18 +21,18 @@ namespace rt
         ~Point() override {};
 
         Point round() const
-        { return Point(std::round(this->x), std::round(this->y), std::round(this->z)); }
+        { return {std::round(this->x), std::round(this->y), std::round(this->z)}; }
 
         bool isZero() const
         { return (this->x == 0 and this->y == 0 and this->z == 0); }
 
-        OP(+, Point, AObject) { return Point(this->x + var.x, this->y + var.y, this->z + var.z); }
-        OP(-, Point, AObject) { return Point(this->x - var.x, this->y - var.y, this->z - var.z); }
-        OP(*, Point, AObject) { return Point(this->x * var.x, this->y * var.y, this->z * var.z); }
-        OP(/, Point, AObject) { return Point(this->x / var.x, this->y / var.y, this->z / var.z); }
+        OP(+, Point, AObject) { return {this->x + var.x, this->y + var.y, this->z + var.z}; }
+        OP(-, Point, AObject) { return {this->x - var.x, this->y - var.y, this->z - var.z}; }
+        OP(*, Point, AObject) { return {this->x * var.x, this->y * var.y, this->z * var.z}; }
+        OP(/, Point, AObject) { return {this->x / var.x, this->y / var.y, this->z / var.z}; }
 
-        OP(*, Point, double) { return Point(this->x * var, this->y * var, this->z * var); }
-        OP(/, Point, double) { return Point(this->x / var, this->y / var, this->z / var); }
+        OP(*, Point, double) { return {this->x * var, this->y * var, this->z * var}; }
+        OP(/, Point, double) { return {this->x / var, this->y / var, this->z / var}; }
 
         OP(==, bool, Point) { return (this->x == var.x && this->y == var.y && this->z == var.z); }
         OP(!=, bool, Point) { return !(*this == var); }

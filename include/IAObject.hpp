@@ -4,8 +4,9 @@
 ** File description:
 ** IAObject
 */
-
 #pragma once
+
+#include <iostream>
 
 #define OP(sign, ret, type) ret operator sign(const type &var) const
 #define OPEQ(sign, ret, type) ret &operator sign(const type &var)

@@ -11,12 +11,12 @@
 
 namespace rt
 {
-    class Ray3D: virtual public AObject3D {
+    class Ray3D final : virtual public AObject3D {
     public:
         Ray3D(): AObject3D() {}
         Ray3D(const Point &origin, const Vector &direction):
             AObject3D(origin), direction(direction) {}
-        ~Ray3D() override {}
+        ~Ray3D() override = default;
 
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}

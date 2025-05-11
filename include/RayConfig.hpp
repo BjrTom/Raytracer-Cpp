@@ -23,19 +23,19 @@ class RayConfig {
     public:
         RayConfig(const std::string &filename);
 
-        void readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs);
-        void readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs);
-        void readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights);
-        rt::Camera readCamera(void);
+        void readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs) const;
+        void readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs) const;
+        void readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights) const;
+        rt::Camera readCamera() const;
 
-        class FileError: public std::exception {
+        class FileError final : public std::exception {
             public:
                 FileError(const std::string &msg): _str("File: " + msg) {}
                 const char *what() const throw() override { return _str.c_str(); }
             private:
                 std::string _str;
         };
-        class ParseError: public std::exception {
+        class ParseError final : public std::exception {
             public:
                 ParseError(const std::string &msg): _str("Parse: " + msg) {}
                 const char *what() const throw() override { return _str.c_str(); }

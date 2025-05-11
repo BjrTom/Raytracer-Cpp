@@ -14,7 +14,7 @@
 
 namespace rt
 {
-    class Screen3D: virtual public AObject3D {
+    class Screen3D final : virtual public AObject3D {
     public:
         Screen3D(): AObject3D() {}
         Screen3D(const Point &origin, const Vector &width, const Vector &height):
@@ -24,7 +24,7 @@ namespace rt
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 
-        Point pointAt(double u, double v, double resX, double resY) const
+        Point pointAt(const double u, const double v, const double resX, const double resY) const
         { return this->origin + ((this->width * u) / resX) + ((this->height * v) / resY); }
 
         Vector width;
