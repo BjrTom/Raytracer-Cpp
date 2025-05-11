@@ -7,9 +7,9 @@
 
 #pragma once
 
-#include "Point.hpp"
-#include "Vector.hpp"
-#include "Color.hpp"
+#include "Point.cuh"
+#include "Vector.cuh"
+#include "Color.cuh"
 
 namespace rt
 {
@@ -22,8 +22,8 @@ namespace rt
         virtual void transform(const Vector &transformation) = 0;
         virtual void rotate(const Vector &rotation) = 0;
 
-        virtual Color getColor() const = 0;
-        virtual Point getOrigin() const = 0;
+        virtual __device__ Color getColor() const = 0;
+        virtual __device__ Point getOrigin() const = 0;
     };
 
     class AObject3D: virtual public IObject3D {
@@ -39,7 +39,7 @@ namespace rt
 
     public:
         void translate(const Vector &var) override { this->origin += var; }
-        Point getOrigin() const { return this->origin; }
-        Color getColor() const { return this->color; } 
+        __device__ Point getOrigin() const { return this->origin; }
+        __device__ Color getColor() const { return this->color; }
     };
 }

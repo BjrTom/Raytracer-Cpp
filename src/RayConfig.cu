@@ -6,12 +6,10 @@
 */
 
 #include <exception>
-#include <iostream>
-#include <sstream>
 #include <memory>
 
-#include "RayConfig.hpp"
-#include "Hittable.hpp"
+#include "RayConfig.cuh"
+#include "Hittable.cuh"
 
 RayConfig::RayConfig(const std::string &filename): _filename(filename)
 {
@@ -55,6 +53,22 @@ bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char
     }
 }
 
+bool lookupAxis(const libconfig::Setting &root, rt::AObject &point, rt::AObject &normal)
+{
+    std::string value;
+    double position;
+
+    if (!(root.lookupValue("axis", value) && root.lookupValue("position", position)))
+        return false;
+    if (value == "X")
+        point.x = 1; normal.x = position; return true;
+    if (value == "Y")
+        point.y = 1; normal.y = position; return true;
+    if (value == "Z")
+        point.z = 1; normal.z = position; return true;
+    return false;
+}
+
 void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs)
 {
     const libconfig::Setting &spheres = _cfg.getRoot()["primitives"]["spheres"];
@@ -62,7 +76,7 @@ void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs)
     for(int i = 0; i < spheres.getLength(); ++i) {
         const libconfig::Setting &sphere = spheres[i];
         rt::Point pos;
-        rt::Color color;
+        rt::Color color(0, 0, 0);
         double r;
 
         if (!( lookupVector(sphere, pos) && sphere.lookupValue("r", r)))
@@ -82,10 +96,12 @@ void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs)
     for(int i = 0; i < planes.getLength(); ++i) {
         const libconfig::Setting &plane = planes[i];
         rt::Point pos;
-        rt::Point normal;
-        rt::Color color;
+        rt::Vector normal;
+        rt::Color color(0, 0, 0);
 
-        if (!( lookupVector(plane, pos, "position") && lookupVector(plane, normal, "normal")))
+
+        if (!(lookupAxis(plane, pos, normal))
+            && !(lookupVector(plane, pos, "position") && lookupVector(plane, normal, "normal")))
             throw ParseError("Missing position values for plane nb." + std::to_string(i));
         if (!lookupColor(plane, color))
             throw ParseError("Missing or invalid color values for plane nb." + std::to_string(i));
@@ -100,7 +116,7 @@ void RayConfig::readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights
     for(int i = 0; i < lights.getLength(); ++i) {
         const libconfig::Setting &light = lights[i];
         rt::Point pos;
-        rt::Color color;
+        rt::Color color(0, 0, 0);
         float brightness;
 
         if (!(lookupVector(light, pos)))
@@ -136,6 +152,6 @@ rt::Camera RayConfig::readCamera(void)
         rt::Point(position.x, position.y, position.z),
         rt::Screen3D(
             {position.x - (width / 2),  position.y - (height / 2),  position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
-            {width, 0, 0}, {0, height, 0})
-        );
+            {width, 0, 0}, {0, height, 0}
+        ));
 }

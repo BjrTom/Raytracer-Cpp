@@ -12,12 +12,12 @@
 #include <exception>
 #include <vector>
 
-#include "Rectangle3D.hpp"
-#include "Camera.hpp"
-#include "Light.hpp"
+#include "Rectangle3D.cuh"
+#include "Camera.cuh"
+#include "Light.cuh"
 
-#include "Sphere3D.hpp"
-#include "Plane.hpp"
+#include "Sphere3D.cuh"
+#include "Plane.cuh"
 
 class RayConfig {
     public:

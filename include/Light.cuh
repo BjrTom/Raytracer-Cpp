@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "IAObject3D.hpp"
+#include "IAObject3D.cuh"
 
 namespace rt
 {

@@ -1,21 +1,28 @@
 cmake_minimum_required(VERSION 3.5)
 
-project(Raytracer LANGUAGES CXX)
+project(Raytracer LANGUAGES CXX CUDA)
 
+set(CMAKE_CUDA_ARCHITECTURES "native")
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CUDA_STANDARD 20)
+
+set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
-set(SRC
-    src/Main.cpp
-    src/RayConfig.cpp
-    src/Sphere3D.cpp
-    src/IAObject.cpp
-    src/Plane.cpp
+# set(SRC
+#     src/RayConfig.cpp
+# )
+
+set(SRC_CUDA
+    src/Main.cu
+    src/RayConfig.cu
 )
 
-add_compile_options(-Wall -Wextra -Werror)
+set_source_files_properties(${SRC_CUDA} PROPERTIES COMPILE_OPTIONS "--expt-relaxed-constexpr")
 
-add_executable(raytracer ${SRC})
+add_compile_options(-Wall -Wextra)
+
+add_executable(raytracer ${SRC_CUDA})
 
 target_link_libraries(raytracer config++)

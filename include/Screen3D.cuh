@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "IAObject3D.hpp"
+#include "IAObject3D.cuh"
 
 #define WIDTH 192
 #define HEIGHT 108
@@ -24,7 +24,7 @@ namespace rt
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 
-        Point pointAt(double u, double v, double resX, double resY) const
+        __device__ Point pointAt(double u, double v, double resX, double resY) const
         { return this->origin + ((this->width * u) / resX) + ((this->height * v) / resY); }
 
         Vector width;
