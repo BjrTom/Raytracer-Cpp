@@ -7,19 +7,18 @@
 
 #pragma once
 
-#include "Ray3D.cuh"
 #include "Hittable.cuh"
-#include "Vector.cuh"
 
 namespace rt
 {
     class Plane: virtual public Hittable {
     public:
-        Plane(const Color &color, const Vector &normal, const Point &origin):
+        Plane(): Hittable(), normal(Vector()) {}
+        Plane(const Point &origin, const Vector &normal, const Color &color):
             Hittable(origin, color), normal(normal) {}
-        ~Plane() = default;
+        ~Plane() override {}
 
-        __device__ bool hits(const Ray3D &ray, Point &hPoint, int) const
+        __device__ bool hits(Ray3D &ray, Point &hPoint, int racine) const
         {
             Vector origin = ray.origin;
             double a = ray.direction.dot(this->normal);
@@ -34,8 +33,8 @@ namespace rt
             // return -1 * b / a;
             return b >= 0;
         }
-        void transform(const Vector &) override {}
-        void rotate(const Vector &) override {}
+        void transform(const Vector &) {}
+        void rotate(const Vector &) {}
 
         __device__ Vector getNormal(const Point &lightOrigin) const
         {

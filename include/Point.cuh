@@ -13,7 +13,7 @@
 
 namespace rt
 {
-    class Point: virtual public AObject {
+    class Point: public AObject {
     public:
         __host__ __device__ Point(): AObject() {}
         __host__ __device__ Point(AObject const &obj): AObject(obj) {}

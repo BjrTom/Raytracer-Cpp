@@ -23,8 +23,8 @@ class RayConfig {
     public:
         RayConfig(const std::string &filename);
 
-        void readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs);
-        void readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs);
+        void readSpheres(std::vector<std::unique_ptr<rt::Sphere3D>> &objs);
+        void readPlans(std::vector<std::unique_ptr<rt::Plane>> &objs);
         void readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights);
         rt::Camera readCamera(void);
 

@@ -15,7 +15,7 @@
 
 namespace rt
 {
-    class Vector: virtual public AObject {
+    class Vector: public AObject {
     public:
         __host__ __device__ Vector(): AObject() {}
         __host__ __device__ Vector(AObject const &obj): AObject(obj) {}
@@ -26,7 +26,7 @@ namespace rt
         { return Vector(std::round(this->x), std::round(this->y), std::round(this->z)); }
 
         __host__ __device__ double length() const
-        { return std::sqrt(std::pow(this->x, 2) + std::pow(this->y, 2) + std::pow(this->z, 2)); }
+        { return std::sqrt((this->x * this->x) + (this->y * this->y) + (this->z * this->z)); }
 
         __host__ __device__ double dot(Vector const &var) const
         { return (this->x * var.x) + (this->y * var.y) + (this->z * var.z); }

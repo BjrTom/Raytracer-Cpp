@@ -9,20 +9,17 @@
 
 #include "IAObject3D.cuh"
 
-#define WIDTH 192
-#define HEIGHT 108
-
 namespace rt
 {
-    class Screen3D: virtual public AObject3D {
+    class Screen3D: public AObject3D {
     public:
         Screen3D(): AObject3D() {}
         Screen3D(const Point &origin, const Vector &width, const Vector &height):
             AObject3D(origin), width(width), height(height) {}
-        ~Screen3D() override {}
+        // ~Screen3D() override {}
 
-        void transform(const Vector &) override {}
-        void rotate(const Vector &) override {}
+        // void transform(const Vector &) override {}
+        // void rotate(const Vector &) override {}
 
         __device__ Point pointAt(double u, double v, double resX, double resY) const
         { return this->origin + ((this->width * u) / resX) + ((this->height * v) / resY); }

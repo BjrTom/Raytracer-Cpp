@@ -8,18 +8,18 @@
 #pragma once
 
 #include <cmath>
-#include "Ray3D.cuh"
 #include "Hittable.cuh"
 
 namespace rt
 {
-    class Sphere3D: virtual public Hittable {
+    class Sphere3D: public Hittable {
     public:
+        Sphere3D(): Hittable(), radius(0) {}
         Sphere3D(const Point &origin, const double &radius, const Color &color):
             Hittable(origin, color), radius(radius) {}
-        ~Sphere3D() = default;
+        ~Sphere3D() override {}
 
-        __device__ bool hits(const Ray3D &ray, Point &hPoint, int racine) const
+        __device__ bool hits(Ray3D &ray, Point &hPoint, int racine) const
         {
             Vector N = this->origin - ray.origin;
 
@@ -31,13 +31,12 @@ namespace rt
 
             if (delta >= 0) {
                 double k = (-b + (racine == 1 ? std::sqrt(delta) : -std::sqrt(delta))) / (2 * a);
-                hPoint = (Point)(ray.origin + (ray.direction * k));
+                hPoint = Point(ray.origin + (ray.direction * k));
                 return true;
             }
-            return false;
         }
-        void transform(const Vector &) override {}
-        void rotate(const Vector &) override {}
+        void transform(const Vector &) {}
+        void rotate(const Vector &) {}
 
         __device__ Vector getNormal(const Point &hPoint) const
         { return hPoint - this->origin; }

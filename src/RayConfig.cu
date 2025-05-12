@@ -5,6 +5,9 @@
 ** RayConfig
 */
 
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+
 #include <exception>
 #include <memory>
 
@@ -37,7 +40,7 @@ bool lookupColor(const libconfig::Setting &root, rt::Color &dest)
     }
 }
 
-bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char *value=NULL)
+bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char *value = nullptr)
 {
     if (value == NULL)
         return root.lookupValue("x", point.x)
@@ -69,7 +72,7 @@ bool lookupAxis(const libconfig::Setting &root, rt::AObject &point, rt::AObject 
     return false;
 }
 
-void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs)
+void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Sphere3D>> &objs)
 {
     const libconfig::Setting &spheres = _cfg.getRoot()["primitives"]["spheres"];
 
@@ -83,13 +86,11 @@ void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs)
             throw ParseError("Missing position values for sphere nb." + std::to_string(i));
         if (!lookupColor(sphere, color))
             throw ParseError("Missing or invalid color values for sphere nb." + std::to_string(i));
-        objs.push_back(std::make_unique<rt::Sphere3D>(pos, r, color));
+        objs.emplace_back(std::make_unique<rt::Sphere3D>(pos, r, color));
     }
 }
 
-// scene.objs.push_back(std::make_unique<Plane>(Color(119,158,219), Vector(0, 0, 1), Point(0, 0, 200)));
-// { axis = "Y"; position = -20; color = { r = 64; g = 64; b = 255; }; }
-void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs)
+void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Plane>> &objs)
 {
     const libconfig::Setting &planes = _cfg.getRoot()["primitives"]["planes"];
 
@@ -105,7 +106,7 @@ void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs)
             throw ParseError("Missing position values for plane nb." + std::to_string(i));
         if (!lookupColor(plane, color))
             throw ParseError("Missing or invalid color values for plane nb." + std::to_string(i));
-        objs.push_back(std::make_unique<rt::Plane>(color, normal, pos));
+        objs.emplace_back(std::make_unique<rt::Plane>(pos, normal, color));
     }
 }
 
@@ -126,11 +127,10 @@ void RayConfig::readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights
         if (!light.lookupValue("brightness", brightness)
             || brightness > 1 || brightness < 0)
             brightness = 1;
-        lightsObjs.push_back(std::make_unique<rt::LightSource>(pos, color, brightness));
+        lightsObjs.emplace_back(std::make_unique<rt::LightSource>(pos, color, brightness));
     }
 }
 
-/* Calcul FOV: F=A/tan(a) ou F = distance de l'origine, A = écran.X / 2 et a = fov / 2*/
 rt::Camera RayConfig::readCamera(void)
 {
     const libconfig::Setting &camera = _cfg.getRoot()["camera"];

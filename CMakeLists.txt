@@ -10,10 +10,6 @@ set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
-# set(SRC
-#     src/RayConfig.cpp
-# )
-
 set(SRC_CUDA
     src/Main.cu
     src/RayConfig.cu

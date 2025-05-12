@@ -11,14 +11,15 @@
 
 namespace rt
 {
-    class LightSource: virtual public AObject3D {
+    class LightSource: public AObject3D {
     public:
+        LightSource(): AObject3D(), brightness(0) {}
         LightSource(const Point &origin, const Color &color, float brightness):
             AObject3D(origin, color), brightness(brightness) {}
 
-        void transform(const Vector &) override {}
-        void rotate(const Vector &) override {}
+        void transform(const Vector &) {}
+        void rotate(const Vector &) {}
 
-        float brightness;
+        double brightness;
     };
 }
