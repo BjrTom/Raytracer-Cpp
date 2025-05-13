@@ -37,6 +37,15 @@ namespace rt
         double getIncidence(const Vector &shadowVec) const
         { return TO_DEGREE(std::acos(this->dot(shadowVec) / (this->length() * shadowVec.length()))); }
 
+        Vector cross(const Vector &var) const
+        {
+            return Vector(
+                this->y * var.z - this->z * var.y,
+                this->z * var.x - this->x * var.z,
+                this->x * var.y - this->y * var.x
+            );
+        }
+        
         OP(+, Vector, AObject) { return Vector(this->x + var.x, this->y + var.y, this->z + var.z); }
         OP(-, Vector, AObject) { return Vector(this->x - var.x, this->y - var.y, this->z - var.z); }
         OP(*, Vector, AObject) { return Vector(this->x * var.x, this->y * var.y, this->z * var.z); }

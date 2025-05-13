@@ -25,7 +25,7 @@ namespace rt
 
         Vector getNormal(const Point &lightOrigin) const 
         {
-            if ((Vector(this->origin + this->normal) - lightOrigin).length() > (Vector(this->origin) - lightOrigin).length())
+            if ((Vector(this->origin + this->normal) - lightOrigin).length() > (Vector(this->origin - this->normal) - lightOrigin).length())
                 return this->normal * -1; 
             else 
                 return this->normal; 

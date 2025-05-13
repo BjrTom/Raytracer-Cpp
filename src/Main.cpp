@@ -18,6 +18,7 @@
 #include "Plane.hpp"
 #include "Ray3D.hpp"
 #include "Sphere3D.hpp"
+#include "Triangle3D.hpp"
 #include "Rectangle3D.hpp"
 #include "Light.hpp"
 #include "Scene.hpp"
@@ -129,6 +130,13 @@ int main(int argc, char **argv)
     rt::Screen3D rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
     rt::Point origin(0, 0, 0);
     rt::Camera cam(origin, rec);
+    rt::Point a(-50, -50, 300);
+    rt::Point b(50, -50, 100);
+    rt::Point c(0, 50, 100);
+    rt::Color color(255, 0, 0);
+
+    std::unique_ptr<rt::Hittable> triangle = std::make_unique<rt::Triangle3D>(a, b, c, color);
+    objs.push_back(std::move(triangle));
 
     try {
         rconf.readSpheres(objs);
