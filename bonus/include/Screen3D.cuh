@@ -9,9 +9,6 @@
 
 #include "IAObject3D.cuh"
 
-#define WIDTH 192
-#define HEIGHT 108
-
 namespace rt
 {
     class Screen3D: public AObject3D {

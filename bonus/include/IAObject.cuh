@@ -14,11 +14,6 @@
 
 namespace rt
 {
-    // class IObject {
-    // protected:
-    //     virtual ~IObject() = default;
-    // };
-
     class AObject {
     protected:
         __device__ __host__ AObject(): x(0), y(0), z(0) {}

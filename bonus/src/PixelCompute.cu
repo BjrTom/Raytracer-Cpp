@@ -49,15 +49,16 @@ namespace rt
         color *= ambiantLight;
     }
 
-    __global__ void PixelCompute(const Scene &scene, Color *pixels, size_t &start)
+    __global__ void PixelCompute(const Scene &scene, u_int8_t *array, size_t &start)
     {
         double ambiant_light = 0.30;
         double height = scene.cam.screen.height.y;
         double width = scene.cam.screen.width.x;
         double x(blockIdx.x);
         double y(threadIdx.x);
-        bool hasHit = false;
         double vecLenght = 0;
+        int pos(y * width + x);
+        bool hasHit = false;
         size_t index = 0;
         Color color;
         Point firstHPoint;
@@ -77,6 +78,9 @@ namespace rt
         }
         if (hasHit)
             setColorBrightness(color, firstHPoint, scene, scene.objs[index], ambiant_light);
-        pixels[int(y * width + x)] = color;
+        array[pos * 4 + 0] = color.r;
+        array[pos * 4 + 1] = color.g;
+        array[pos * 4 + 2] = color.b;
+        array[pos * 4 + 3] = color.a;
     }
 }

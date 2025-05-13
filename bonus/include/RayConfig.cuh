@@ -12,10 +12,8 @@
 #include <exception>
 #include <vector>
 
-#include "Rectangle3D.cuh"
 #include "Camera.cuh"
 #include "Light.cuh"
-
 #include "Sphere3D.cuh"
 #include "Plane.cuh"
 

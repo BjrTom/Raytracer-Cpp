@@ -21,4 +21,4 @@ add_compile_options(-Wall -Wextra)
 
 add_executable(raytracer ${SRC_CUDA})
 
-target_link_libraries(raytracer config++)
+target_link_libraries(raytracer PRIVATE config++ sfml-system sfml-graphics sfml-window)

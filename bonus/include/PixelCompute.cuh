@@ -24,5 +24,5 @@ namespace rt
         size_t lightSize;
     } Scene;
 
-    __global__ void PixelCompute(const Scene &scene, Color *pixels, size_t &start);
+    __global__ void PixelCompute(const Scene &scene, u_int8_t *array, size_t &start);
 }

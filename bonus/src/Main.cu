@@ -12,6 +12,7 @@
 
 #include "RayConfig.cuh"
 #include "PixelCompute.cuh"
+#include "SFMLModule.cuh"
 
 #define READ_SIZE 500 * 500
 
@@ -73,23 +74,21 @@ rt::Scene *cudAllocScene(rt::Camera &cam,
     return cudaScene;
 }
 
-void splitlines(const rt::Camera &cam, const rt::Scene &cudaScene, size_t *cudaStart,
-    rt::Color *cudaPixels, rt::Color *pixels, size_t start = 0)
+void splitlines(const rt::Camera &cam, const rt::Scene &cudaScene,
+    size_t *cudaStart, uint8_t *cudaArray, u_int8_t *array, size_t start = 0)
 {
     size_t newHeight(std::min(READ_SIZE / cam.screen.width.x, cam.screen.height.y - start));
-    size_t height(std::min(newHeight, size_t(500)));
+    size_t height(std::min(newHeight, size_t(512)));
     size_t size(height * cam.screen.width.x);
 
     cudaMemcpy(cudaStart, &start, sizeof(start), cudaMemcpyHostToDevice);
-    rt::PixelCompute<<<cam.screen.width.x, height>>>(cudaScene, cudaPixels, *cudaStart);
-    cudaMemcpy(pixels, cudaPixels, sizeof(rt::Color) * size, cudaMemcpyDeviceToHost);
+    rt::PixelCompute<<<cam.screen.width.x, height>>>(cudaScene, cudaArray, *cudaStart);
+    cudaMemcpy(array + sizeof(uint32_t) * size_t(start * cam.screen.width.x),
+        cudaArray, sizeof(uint32_t) * size, cudaMemcpyDeviceToHost);
 
-    for (size_t i(0); i < size; i += 1)
-        std::cout << pixels[i] << std::endl;
     if (height < size_t(cam.screen.height.y - start))
-        splitlines(cam, cudaScene, cudaStart, cudaPixels, pixels, start + height);
+        splitlines(cam, cudaScene, cudaStart, cudaArray, array, start + height);
 }
-
 
 int main(int argc, char *const *argv)
 {
@@ -103,19 +102,20 @@ int main(int argc, char *const *argv)
     rt::Camera cam(origin, rec);
 
     checkShapes(rconf, cam, objs, lights);
-    size_t pix(std::min<double>(cam.screen.width.x * cam.screen.height.y, READ_SIZE));
 
     rt::Scene *cudaScene(cudAllocScene(cam, objs, lights));
-    rt::Color pixels[READ_SIZE];
-    rt::Color *cudaPixels(nullptr);
+    uint8_t *array((u_int8_t *)calloc(cam.screen.width.x * cam.screen.height.y, sizeof(u_int32_t)));
+    uint8_t *cudaArray(nullptr);
     size_t *cudaStart(nullptr);
 
+    cudaMalloc(&cudaArray, sizeof(uint32_t) * READ_SIZE);
     cudaMalloc(&cudaStart, sizeof(size_t));
-    cudaMalloc(&cudaPixels, sizeof(rt::Color) * READ_SIZE);
 
-    std::cout << "P3" << std::endl;
-    std::cout << cam.screen.width.x << " " << cam.screen.height.y << std::endl;
-    std::cout << "255" << std::endl;
-    splitlines(cam, *cudaScene, cudaStart, cudaPixels, pixels);
+    splitlines(cam, *cudaScene, cudaStart, cudaArray, array);
+    SFMLModule window("RayTracer", cam.screen.width.x, cam.screen.height.y);
+
+    while(true)
+        window.draw(array);
+    free(array);
     return 0;
 }
