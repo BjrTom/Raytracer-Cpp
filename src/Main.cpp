@@ -25,7 +25,11 @@
 #include "RayConfig.hpp"
 #include "Hittable.hpp"
 
-#define ERROR_MARGIN 0.1
+#define ERROR_MARGIN 0.001
+#define INRANGE(hit,light) std::abs(hit.x - light.x) < ERROR_MARGIN \
+                        && std::abs(hit.y - light.y) < ERROR_MARGIN \
+                        && std::abs(hit.z - light.z) < ERROR_MARGIN
+#define BIGGEST(v1, v2) v1 > v2 ? v1 : v2
 
 namespace rt
 {
@@ -56,19 +60,17 @@ namespace rt
             Vector shadowVec = hPoint - light->getOrigin();
             Ray3D shadowRay(light->getOrigin(), shadowVec);
             Point lightHPoint;
+
             if (not obj->hits(shadowRay, lightHPoint, 2))
-                return;
-            if (std::abs(hPoint.x - lightHPoint.x) < ERROR_MARGIN
-                && std::abs(hPoint.y - lightHPoint.y) < ERROR_MARGIN
-                && std::abs(hPoint.z - lightHPoint.z) < ERROR_MARGIN) {
-                if (not isBlocked(scene, shadowRay, obj, light)) {
-                    incidence = obj->getNormal(hPoint).getIncidence(shadowVec) - 90;
-                    pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
-                        ? light->brightness * (incidence / 90) : pixelBrightness;
-                }
+                continue;
+            if (not isBlocked(scene, shadowRay, obj, light)
+                && INRANGE(hPoint, lightHPoint)) {
+                incidence = obj->getNormal(hPoint).getIncidence(shadowVec) - 90;
+                pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
+                    ? light->brightness * (incidence / 90) : pixelBrightness;
             }
         }
-        color *= pixelBrightness;
+        color *= BIGGEST(pixelBrightness, ambiantLight);
     }
 
     void print(Scene &scene)
@@ -125,14 +127,14 @@ int main(int argc, char **argv)
     if (!checkArgs(argc, argv))
         return 84;
     RayConfig rconf(argv[1]);
-    std::vector<std::unique_ptr<rt::Hittable>> objs;
     std::vector<std::unique_ptr<rt::LightSource>> lights;
-    rt::Screen3D rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
-    rt::Point origin(0, 0, 0);
-    rt::Camera cam(origin, rec);
-    rt::Point a(-50, -50, 300);
+    std::vector<std::unique_ptr<rt::Hittable>> objs;
+
+    rt::Camera cam;
+
+    rt::Point a(-50, -50, 100);
     rt::Point b(50, -50, 100);
-    rt::Point c(0, 50, 100);
+    rt::Point c(0, 50, 300);
     rt::Color color(255, 0, 0);
 
     std::unique_ptr<rt::Hittable> triangle = std::make_unique<rt::Triangle3D>(a, b, c, color);

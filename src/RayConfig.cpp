@@ -65,7 +65,7 @@ void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs)
         rt::Color color;
         double r;
 
-        if (!( lookupVector(sphere, pos) && sphere.lookupValue("r", r)))
+        if (!lookupVector(sphere, pos, "position") || !sphere.lookupValue("r", r))
             throw ParseError("Missing position values for sphere nb." + std::to_string(i));
         if (!lookupColor(sphere, color))
             throw ParseError("Missing or invalid color values for sphere nb." + std::to_string(i));
@@ -85,7 +85,7 @@ void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs)
         rt::Point normal;
         rt::Color color;
 
-        if (!( lookupVector(plane, pos, "position") && lookupVector(plane, normal, "normal")))
+        if (!(lookupVector(plane, pos, "position") && lookupVector(plane, normal, "normal")))
             throw ParseError("Missing position values for plane nb." + std::to_string(i));
         if (!lookupColor(plane, color))
             throw ParseError("Missing or invalid color values for plane nb." + std::to_string(i));
@@ -103,7 +103,7 @@ void RayConfig::readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights
         rt::Color color;
         float brightness;
 
-        if (!(lookupVector(light, pos)))
+        if (!(lookupVector(light, pos, "position")))
             throw ParseError("Missing position values for point light nb." + std::to_string(i));
         if (!lookupColor(light, color))
             color = {255, 255, 255};
