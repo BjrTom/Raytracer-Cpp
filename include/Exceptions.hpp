@@ -13,14 +13,14 @@
 
 class FileError: public std::exception {
     public:
-        FileError(const std::string &msg): _str("File: " + msg) {}
+        FileError(const std::string &msg): _str(msg) {}
         const char *what() const throw() override { return _str.c_str(); }
     private:
         std::string _str;
 };
 class ParseError: public std::exception {
     public:
-        ParseError(const std::string &msg): _str("Parse: " + msg) {}
+        ParseError(const std::string &msg): _str(msg) {}
         const char *what() const throw() override { return _str.c_str(); }
     private:
         std::string _str;

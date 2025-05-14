@@ -63,7 +63,7 @@ bool RayConfig::getHittableList(HittableVector &hittables,
         try {
             getHittable(hittables, objects[i], type);
         } catch (ParseError &e) {
-            throw ParseError("at line " + std::to_string(objects[i].getSourceLine()) + ":" + e.what());
+            throw ParseError("at line " + std::to_string(objects[i].getSourceLine()) + ": " + e.what());
         }
     return true;
 }
@@ -77,6 +77,6 @@ HittableVector RayConfig::readPrimitives()
     auto &primitives = _cfg.getRoot()["primitives"];
     getHittableList(hittables, primitives, "spheres");
     getHittableList(hittables, primitives, "planes");
-    std::cout << "made spheres ?" << std::endl;
+    getHittableList(hittables, primitives, "triangles");
     return hittables;
 }

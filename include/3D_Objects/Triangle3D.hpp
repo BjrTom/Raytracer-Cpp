@@ -14,6 +14,7 @@
 namespace rt {
     class Triangle3D : public Hittable {
     public:
+        Triangle3D() : Hittable() {}
         Triangle3D(const Point &a, const Point &b, const Point &c, const Color &color)
             : Hittable(a, color), a(a), b(b), c(c) {}
 
@@ -67,7 +68,6 @@ namespace rt {
 
         void rotate(const Vector &) override {}
 
-    private:
         Point a, b, c;
     };
 }

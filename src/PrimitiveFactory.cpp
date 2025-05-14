@@ -42,3 +42,18 @@ std::unique_ptr<rt::Hittable> PrimitiveFactory::createPlane(const Values &map)
         _planeB.setRotation(map.at("rotation"));
     return std::make_unique<rt::Plane>(_planeB.getPlane());
 }
+
+std::unique_ptr<rt::Hittable> PrimitiveFactory::createTriangle(const Values &map)
+{
+    if (!(map.contains("first") && map.contains("second") && map.contains("third")))
+        throw ParseError("Missing either first, second or third point");
+    _triangleB.setFirst(map.at("first"));
+    _triangleB.setOrigin(map.at("first"));
+    _triangleB.setSecond(map.at("second"));
+    _triangleB.setThird(map.at("third"));
+    if (map.contains("color"))
+        _triangleB.setColor(map.at("color"));
+    if (map.contains("rotation"))
+        _triangleB.setRotation(map.at("rotation"));
+    return std::make_unique<rt::Triangle3D>(_triangleB.getTriangle());
+}

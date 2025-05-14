@@ -24,8 +24,9 @@ class PrimitiveFactory {
             {"spheres", &PrimitiveFactory::createSphere},
             {"planes", &PrimitiveFactory::createPlane},
             {"plane", &PrimitiveFactory::createPlane},
+            {"triangles", &PrimitiveFactory::createTriangle},
+            {"triangle", &PrimitiveFactory::createTriangle},
             // {"rectangle", &PrimitiveFactory::createRectangle},
-            // {"triangle", &PrimitiveFactory::createTriangle},
         }) {}
 
         Shape createShape(const std::string &type, const Values &);
@@ -36,6 +37,6 @@ class PrimitiveFactory {
         SphereBuilder _sphereB;
         std::unique_ptr<rt::Hittable> createPlane(const Values &);
         PlaneBuilder _planeB;
-        // std::unique_ptr<rt::Hittable> createRectangle(Values);
-        // std::unique_ptr<rt::Hittable> createTriangle(Values);
+        std::unique_ptr<rt::Hittable> createTriangle(const Values &);
+        TriangleBuilder _triangleB;
 };
