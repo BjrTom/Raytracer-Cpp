@@ -121,8 +121,11 @@ int main(int argc, char *const *argv)
     cudaMalloc(&cudaStart, sizeof(size_t));
 
     std::atomic<bool> end(false);
-    std::jthread display(displayThread<std::string, size_t, size_t>, std::ref(end), array,
-        "RayTracer", cam.screen.width.x, cam.screen.height.y);
+    std::jthread display(
+        displayThread<std::string, size_t, size_t>,
+        std::ref(end), array,
+        "RayTracer", cam.screen.width.x, cam.screen.height.y
+    );
 
     while (not end.load())
         splitlines(cam, *cudaScene, cudaStart, cudaArray, array);
