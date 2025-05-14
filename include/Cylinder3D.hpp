@@ -21,7 +21,8 @@ namespace rt {
         ~Cylinder() {}
 
         void transform(const Vector &) override {}
-        void rotate(const Vector &, double) override {}
+        void rotate(const Vector &axis, double angle) override 
+        { this->axis = this->axis.rotate(axis, angle); }
 
         double hitsSide(const Ray3D &ray, int racine) const
         {
