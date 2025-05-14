@@ -15,6 +15,7 @@ namespace rt
 {
     class Plane: public Hittable {
     public:
+        Plane(): Hittable(), normal(Vector()) {}
         Plane(const Color &color, const Vector &normal, const Point &origin):
             Hittable(origin, color), normal(normal) {}
 

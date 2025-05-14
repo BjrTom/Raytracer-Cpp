@@ -7,26 +7,38 @@
 
 #include "PixelCompute.cuh"
 
+#define ERROR_MARGIN 0.1
+
 namespace rt
 {
-    __device__ bool isBlocked(const Scene &scene, Ray3D &shadowRay,
-        const Sphere3D &obj, const LightSource &light)
+    template<typename T, typename U>
+    __device__ bool block(const U &check, const T &obj, const Ray3D &shadowRay, const LightSource &light)
     {
-        for (size_t i = 0; i < scene.objSize; i += 1) {
-            if (scene.objs[i].getColor() == obj.getColor()
-                && scene.objs[i].getOrigin() == obj.getOrigin()) {
-                continue;
-            }
-            Point blockPoint;
-            if (scene.objs[i].hits(shadowRay, blockPoint, 2)
-                && Vector(blockPoint - light.getOrigin()).length() < shadowRay.direction.length())
-                return true;
-        }
+        Point blockPoint;
+
+        if (check.getColor() == obj.getColor() and check.getOrigin() == obj.getOrigin())
+            return false;
+
+        return (check.hits(shadowRay, blockPoint, 2)
+            and Vector(blockPoint - light.getOrigin()).length() < shadowRay.direction.length());
+    }
+
+    template<typename T>
+    __device__ bool isBlocked(const Scene &scene, const T &obj, const Ray3D &shadowRay, const LightSource &light)
+    {
+        for (size_t i = 0; i < scene.sphereSize + scene.planeSize + scene.triangleSize; i += 1)
+            if (i < scene.sphereSize)
+                if (block(scene.spheres[i], obj, shadowRay, light)) return true;
+            else if (i - scene.sphereSize < scene.planeSize)
+                if (block(scene.planes[i - scene.sphereSize], obj, shadowRay, light)) return true;
+            else
+                if (block(scene.triangles[i - scene.sphereSize - scene.planeSize], obj, shadowRay, light)) return true;
         return false;
     }
 
-    __device__ void setColorBrightness(Color &color, const Point &hPoint,
-        const Scene &scene, const Sphere3D &obj, double ambiantLight)
+    template<typename T>
+    __device__ void setColorBrightness(const Scene &scene, const T &obj,
+        Color &color, const Point &hPoint, double ambiantLight)
     {
         double incidence = 0;
 
@@ -39,7 +51,7 @@ namespace rt
             if (std::abs(hPoint.x - lightHPoint.x) < ERROR_MARGIN
                 && std::abs(hPoint.y - lightHPoint.y) < ERROR_MARGIN
                 && std::abs(hPoint.z - lightHPoint.z) < ERROR_MARGIN) {
-                if (not isBlocked(scene, shadowRay, obj, scene.lights[i])) {
+                if (not isBlocked(scene, obj, shadowRay, scene.lights[i])) {
                     incidence = obj.getNormal(hPoint).getIncidence(shadowVec) - 90;
                     ambiantLight = scene.lights[i].brightness * (incidence / 90) > ambiantLight
                         ? scene.lights[i].brightness * (incidence / 90) : ambiantLight;
@@ -49,35 +61,53 @@ namespace rt
         color *= ambiantLight;
     }
 
+    template<typename T>
+    __device__ void checkHit(const Scene &scene, const T &obj, Color &color, const Ray3D &camRay,
+        Point &firstHPoint, double &vecLenght, bool &hasHit, size_t &index, size_t &i)
+    {
+        Point hPoint;
+
+        if (obj.hits(camRay, hPoint, 2)) {
+            if (vecLenght == 0 || Vector(hPoint - scene.cam.origin).length() < vecLenght) {
+                color = obj.getColor();
+                index = i;
+                hasHit = true;
+                firstHPoint = hPoint;
+                vecLenght = Vector(hPoint - scene.cam.origin).length();
+            }
+        }
+    }
+
     __global__ void PixelCompute(const Scene &scene, u_int8_t *array, size_t &start)
     {
         double ambiant_light = 0.30;
         double height = scene.cam.screen.height.y;
         double width = scene.cam.screen.width.x;
-        double x(blockIdx.x);
-        double y(threadIdx.x);
+        double x = blockIdx.x;
+        double y = threadIdx.x;
         double vecLenght = 0;
-        int pos(y * width + x);
+        int pos = y * width + x;
         bool hasHit = false;
         size_t index = 0;
         Color color;
         Point firstHPoint;
         Ray3D camRay = scene.cam.ray(x, y + start, width, height);
 
-        for (size_t i = 0; i < scene.objSize; ++i) {
-            Point hPoint;
-            if (scene.objs[i].hits(camRay, hPoint, 2)) {
-                if (vecLenght == 0 || Vector(hPoint - scene.cam.origin).length() < vecLenght) {
-                    color = scene.objs[i].getColor();
-                    index = i;
-                    hasHit = true;
-                    firstHPoint = hPoint;
-                    vecLenght = Vector(hPoint - scene.cam.origin).length();
-                }
-            }
-        }
+        for (size_t i = 0; i < scene.sphereSize + scene.planeSize + scene.triangleSize; i += 1)
+            if (i < scene.sphereSize)
+                checkHit(scene, scene.spheres[i], color, camRay, firstHPoint, vecLenght, hasHit, index, i);
+            else if (i - scene.sphereSize < scene.planeSize)
+                checkHit(scene, scene.planes[i - scene.sphereSize], color, camRay, firstHPoint, vecLenght, hasHit, index, i);
+            else
+                checkHit(scene, scene.triangles[i - scene.sphereSize - scene.planeSize], color, camRay, firstHPoint, vecLenght, hasHit, index, i);
         if (hasHit)
-            setColorBrightness(color, firstHPoint, scene, scene.objs[index], ambiant_light);
+            if (index < scene.sphereSize)
+                setColorBrightness(scene, scene.spheres[index], color, firstHPoint, ambiant_light);
+            else if (index - scene.sphereSize < scene.planeSize)
+                setColorBrightness(scene, scene.planes[index - scene.sphereSize], color, firstHPoint, ambiant_light);
+            else
+                setColorBrightness(scene, scene.triangles[index - scene.sphereSize - scene.planeSize], color, firstHPoint, ambiant_light);
+
         array[pos * 4 + 0] = color.r;
         array[pos * 4 + 1] = color.g;
         array[pos * 4 + 2] = color.b;

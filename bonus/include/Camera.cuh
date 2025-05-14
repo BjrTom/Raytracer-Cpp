@@ -15,6 +15,7 @@ namespace rt
 {
     class Camera {
     public:
+        Camera(): origin(Point()), screen(Screen3D()) {}
         Camera(const Point &origin, const Screen3D &screen):
             origin(origin), screen(screen) {}
 

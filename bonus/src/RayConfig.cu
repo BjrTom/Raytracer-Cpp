@@ -6,12 +6,9 @@
 */
 
 #include <exception>
-#include <iostream>
 #include <sstream>
-#include <memory>
 
 #include "RayConfig.cuh"
-#include "Hittable.cuh"
 
 RayConfig::RayConfig(const std::string &filename): _filename(filename)
 {
@@ -75,7 +72,7 @@ void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Sphere3D>> &objs)
 
 // scene.objs.push_back(std::make_unique<Plane>(Color(119,158,219), Vector(0, 0, 1), Point(0, 0, 200)));
 // { axis = "Y"; position = -20; color = { r = 64; g = 64; b = 255; }; }
-void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs)
+void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Plane>> &objs)
 {
     const libconfig::Setting &planes = _cfg.getRoot()["primitives"]["planes"];
 

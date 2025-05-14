@@ -13,6 +13,7 @@
 #include <SFML/Graphics.hpp>
 
 #include "Color.cuh"
+#include "Camera.cuh"
 
 #define TIME(start, actual) (actual - start) / (double)CLOCKS_PER_SEC
 #define FPS 60
@@ -24,7 +25,7 @@ public:
         _window(sf::VideoMode(x, y), title, sf::Style::Titlebar), _clock(std::clock()) {}
     ~SFMLModule() { this->_window.close(); }
 
-    bool pollEvents()
+    bool pollEvents(rt::Camera &cam)
     {
         sf::Event event;
 
@@ -32,10 +33,13 @@ public:
             return false;
         if (event.type == sf::Event::Closed)
             return true;
-        else if (event.key.code == sf::Keyboard::Q and event.type == sf::Event::KeyPressed)
-            return true;
-        else
-            return false;
+        else if (event.type == sf::Event::KeyPressed) {
+            if (event.key.code == sf::Keyboard::Q)
+                return true;
+            else if (event.key.code == sf::Keyboard::W)
+                cam.origin.x += 1;
+        }
+        return false;
     }
 
     void display(const uint8_t *pixels)

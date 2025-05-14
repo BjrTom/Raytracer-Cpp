@@ -11,16 +11,20 @@
 #include "Light.cuh"
 #include "Camera.cuh"
 #include "Sphere3D.cuh"
-
-#define ERROR_MARGIN 0.1
+#include "Triangle3D.cuh"
+#include "Plane.cuh"
 
 namespace rt
 {
     typedef struct scene {
-        const Sphere3D *objs;
+        const Sphere3D *spheres;
+        const Plane *planes;
+        const Triangle3D *triangles;
         const LightSource *lights;
         const Camera &cam;
-        size_t objSize;
+        size_t sphereSize;
+        size_t planeSize;
+        size_t triangleSize;
         size_t lightSize;
     } Scene;
 

@@ -13,6 +13,7 @@
 namespace rt {
     class Triangle3D: public Hittable {
     public:
+        Triangle3D(): Hittable(), a(Point()), b(Point()), c(Point()) {}
         Triangle3D(const Point &a, const Point &b, const Point &c, const Color &color):
             Hittable(a, color), a(a), b(b), c(c) {}
 

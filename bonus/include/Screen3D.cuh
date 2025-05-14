@@ -13,6 +13,7 @@ namespace rt
 {
     class Screen3D: public AObject3D {
     public:
+        Screen3D(): AObject3D(), width(Vector()), height(Vector()) {}
         Screen3D(const Point &origin, const Vector &width, const Vector &height):
             AObject3D(origin), width(width), height(height) {}
 
