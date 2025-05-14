@@ -24,7 +24,7 @@ namespace rt
             Vector screenDir = this->getOrigin() - this->origin;
 
             this->width = this->width.rotate(axis, angle);
-            this->height = this->height.rotate(axis, angle);            
+            this->height = this->height.rotate(axis, angle);
             screenDir = screenDir.rotate(axis, angle);
             this->setOrigin(this->origin + screenDir);
         }

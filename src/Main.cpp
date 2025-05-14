@@ -27,7 +27,7 @@
 #include "Hittable.hpp"
 
 #define ERROR_MARGIN 0.1
-#define ISCLOSE(hit,light) std::abs(hit.x - light.x) < ERROR_MARGIN \
+#define ISCLOSE(hit, light) std::abs(hit.x - light.x) < ERROR_MARGIN \
                         && std::abs(hit.y - light.y) < ERROR_MARGIN \
                         && std::abs(hit.z - light.z) < ERROR_MARGIN
 #define BIGGEST(v1, v2) v1 > v2 ? v1 : v2
@@ -93,7 +93,7 @@ namespace rt
         std::cout << "P3" << std::endl;
         std::cout << width << " " << height << std::endl;
         std::cout << "255" << std::endl;
-        for (double y = height; y > 0; y -= 1) {
+        for (double y = 0; y < height; y += 1) {
             for (double x = 0; x < width ; x += 1) {
                 // std::cerr << "y: " << y << " x: " << x << std::endl;
                 Ray3D camRay = scene.cam.ray(x, y, width, height);

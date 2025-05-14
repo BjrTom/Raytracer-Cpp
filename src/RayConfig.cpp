@@ -135,7 +135,7 @@ rt::Camera RayConfig::readCamera(void)
     return rt::Camera(
         rt::Point(position.x, position.y, position.z),
         rt::Screen3D(
-            {position.x - (width / 2),  position.y - (height / 2),  position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
-            {width, 0, 0}, {0, height, 0})
+            {position.x - (width / 2),  position.y + (height / 2),  position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
+            {width, 0, 0}, {0, -height, 0})
         );
 }
