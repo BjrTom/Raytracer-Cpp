@@ -17,6 +17,7 @@
 #include "Vector.hpp"
 #include "Plane.hpp"
 #include "Ray3D.hpp"
+#include "Cylinder3D.hpp"
 #include "Sphere3D.hpp"
 #include "Triangle3D.hpp"
 #include "Rectangle3D.hpp"
@@ -34,7 +35,7 @@
 namespace rt
 {
 
-    bool isBlocked(const Scene &scene, Ray3D &shadowRay,
+    bool isBlocked(const Scene &scene, const Ray3D &shadowRay,
         const std::unique_ptr<rt::Hittable> &obj, std::unique_ptr<LightSource> &light)
     {
         for (std::unique_ptr<Hittable> &otherObj: scene.objs) {
@@ -68,6 +69,9 @@ namespace rt
                 continue;
             if (not isBlocked(scene, shadowRay, obj, light)
                 && ISCLOSE(hPoint, lightHPoint)) {
+                Vector normal = obj->getNormal(hPoint);
+                if ((Vector(obj->getOrigin() + normal) - shadowRay.getOrigin()).length() > (Vector(obj->getOrigin() - normal) - shadowRay.getOrigin()).length())
+                    normal *= -1; 
                 incidence = std::abs(obj->getNormal(hPoint).getIncidence(shadowVec) - 90);
                 // std::cerr << "Incindence = " << incidence << std::endl;
                 pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
@@ -93,6 +97,7 @@ namespace rt
             for (double x = 0; x < width ; x += 1) {
                 // std::cerr << "y: " << y << " x: " << x << std::endl;
                 Ray3D camRay = scene.cam.ray(x, y, width, height);
+                hasHit = false;
                 // calcul de la couleur du pixel
                 double vecLenght = 0;
                 Color color;
@@ -144,7 +149,10 @@ int main(int argc, char **argv)
     rt::Color color(255, 0, 0);
     rt::Triangle3D triangle = rt::Triangle3D(a, b, c, color);
     triangle.rotate({0, 1, 0}, 90);
-    objs.push_back(std::make_unique<rt::Triangle3D>(triangle));
+    // objs.push_back(std::make_unique<rt::Triangle3D>(triangle));
+
+    rt::Cylinder cylinder = rt::Cylinder({10, -30, 10}, 10, 30, {60, 255, 60}, {0, 1, 0});
+    objs.push_back(std::make_unique<rt::Cylinder>(cylinder));
 
     try {
         rconf.readSpheres(objs);

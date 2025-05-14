@@ -24,12 +24,9 @@ namespace rt
         bool hits(const Ray3D &ray, Point &hPoint, int) const;
         void transform(const Vector &) override {}
 
-        Vector getNormal(const Point &lightOrigin) const 
+        Vector getNormal(const Point &) const 
         {
-            if ((Vector(this->origin + this->normal) - lightOrigin).length() > (Vector(this->origin - this->normal) - lightOrigin).length())
-                return this->normal * -1; 
-            else 
-                return this->normal; 
+            return this->normal; 
         }
 
         Vector getNormal() const { return this->normal; }

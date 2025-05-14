@@ -28,6 +28,9 @@ namespace rt
         double length() const
         { return std::sqrt(std::pow(this->x, 2) + std::pow(this->y, 2) + std::pow(this->z, 2)); }
 
+        double lengthSquared() const
+        { return std::pow(this->x, 2) + std::pow(this->y, 2) + std::pow(this->z, 2); }
+
         double dot(Vector const &var) const
         { return (this->x * var.x) + (this->y * var.y) + (this->z * var.z); }
 

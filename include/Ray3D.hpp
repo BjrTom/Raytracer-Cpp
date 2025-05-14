@@ -17,6 +17,8 @@ namespace rt
         Ray3D(): AObject3D() {}
         Ray3D(const Point &origin, const Vector &direction):
             AObject3D(origin), direction(direction) {}
+        Ray3D(const Ray3D &ray):
+            AObject3D(ray.getOrigin()), direction(ray.direction) {}
         ~Ray3D() override {}
 
         void transform(const Vector &) override {}
