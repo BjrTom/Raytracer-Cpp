@@ -17,7 +17,7 @@ namespace rt
             AObject3D(origin, color), brightness(brightness) {}
 
         void transform(const Vector &) override {}
-        void rotate(const Vector &) override {}
+        void rotate(const Vector &, double) override {}
 
         float brightness;
     };

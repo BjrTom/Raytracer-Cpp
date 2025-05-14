@@ -22,6 +22,16 @@ namespace rt
         Ray3D ray(double u, double v, double width, double height) const
         { return Ray3D(this->origin, Vector(this->screen.pointAt(u, v, width, height) - this->origin)); }
 
+        void rotate(const Vector &axis, double angle)
+        {
+            Vector screenDir = this->screen.getOrigin() - this->origin;
+
+            this->screen.width = this->screen.width.rotate(axis, angle);
+            this->screen.height = this->screen.height.rotate(axis, angle);            
+            screenDir = screenDir.rotate(axis, angle);
+            this->screen.setOrigin(this->origin + screenDir);
+        }
+
         Point origin;
         Screen3D screen;
         double fov;

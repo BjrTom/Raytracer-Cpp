@@ -8,6 +8,7 @@
 #pragma once
 
 #include "IAObject3D.hpp"
+#include "Vector.hpp"
 
 namespace rt
 {
@@ -19,7 +20,7 @@ namespace rt
         ~Ray3D() override {}
 
         void transform(const Vector &) override {}
-        void rotate(const Vector &) override {}
+        void rotate(const Vector &, double) override {}
 
         Vector direction;
     };

@@ -48,9 +48,9 @@ namespace rt {
     }
 
     void Triangle3D::transform(const Vector &translation)  {
-        a += translation;
-        b += translation;
-        c += translation;
-        origin += translation;
+        this->a += translation;
+        this->b += translation;
+        this->c += translation;
+        this->origin += translation;
     }
 }

@@ -17,11 +17,12 @@ namespace rt
     public:
         Plane(const Color &color, const Vector &normal, const Point &origin):
             Hittable(origin, color), normal(normal) {}
+        Plane(const Plane &plane):
+            Hittable(plane.getOrigin(), plane.getColor()), normal(plane.getNormal()) {}
         ~Plane() = default;
 
         bool hits(const Ray3D &ray, Point &hPoint, int) const;
         void transform(const Vector &) override {}
-        void rotate(const Vector &) override {}
 
         Vector getNormal(const Point &lightOrigin) const 
         {
@@ -30,6 +31,11 @@ namespace rt
             else 
                 return this->normal; 
         }
+
+        Vector getNormal() const { return this->normal; }
+
+        void rotate(const Vector &axis, double angle) override
+        { this->normal = this->normal.rotate(axis, angle); }
 
     private:
         Vector normal;

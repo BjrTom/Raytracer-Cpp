@@ -31,7 +31,7 @@ namespace rt
         double dot(Vector const &var) const
         { return (this->x * var.x) + (this->y * var.y) + (this->z * var.z); }
 
-        Vector normalize()
+        Vector normalize() const
         { return *this / this->length(); }
 
         double getIncidence(const Vector &shadowVec) const
@@ -44,6 +44,15 @@ namespace rt
                 this->z * var.x - this->x * var.z,
                 this->x * var.y - this->y * var.x
             );
+        }
+
+        Vector rotate(const Vector &axis, double angle) const
+        {
+            double cosinus = std::cos(angle);
+            double sinus = std::sin(angle);
+            Vector k = axis.normalize();
+
+            return (*this * cosinus) + (k.cross(*this) * sinus) + (k * (k.dot(*this)) * (1 - cosinus));
         }
         
         OP(+, Vector, AObject) { return Vector(this->x + var.x, this->y + var.y, this->z + var.z); }

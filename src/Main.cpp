@@ -25,7 +25,7 @@
 #include "RayConfig.hpp"
 #include "Hittable.hpp"
 
-#define ERROR_MARGIN 0.01
+#define ERROR_MARGIN 0.1
 #define ISCLOSE(hit,light) std::abs(hit.x - light.x) < ERROR_MARGIN \
                         && std::abs(hit.y - light.y) < ERROR_MARGIN \
                         && std::abs(hit.z - light.z) < ERROR_MARGIN
@@ -46,6 +46,7 @@ namespace rt
             if (otherObj->hits(shadowRay, blockPoint, 2)
                 && Vector(blockPoint - light->getOrigin()).length() < shadowRay.direction.length()
                 && ISCLOSE(shadowRay.direction.normalize(), Vector(blockPoint - light->getOrigin()).normalize())) {
+                // std::cerr << "Blocked by obj: " << otherObj->getOrigin() << " at hPoint : " << blockPoint << std::endl;
                 return true;
             }
         }
@@ -67,7 +68,8 @@ namespace rt
                 continue;
             if (not isBlocked(scene, shadowRay, obj, light)
                 && ISCLOSE(hPoint, lightHPoint)) {
-                incidence = obj->getNormal(hPoint).getIncidence(shadowVec) - 90;
+                incidence = std::abs(obj->getNormal(hPoint).getIncidence(shadowVec) - 90);
+                // std::cerr << "Incindence = " << incidence << std::endl;
                 pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
                     ? light->brightness * (incidence / 90) : pixelBrightness;
             }
@@ -78,8 +80,8 @@ namespace rt
     void print(Scene &scene)
     {
         float ambiant_light = 0.30;
-        double height = scene.cam.screen.height.y;
-        double width = scene.cam.screen.width.x;
+        double height = scene.cam.screen.height.length();
+        double width = scene.cam.screen.width.length();
         size_t index = 0;
         bool hasHit = false;
         Point firstHPoint;
@@ -89,6 +91,7 @@ namespace rt
         std::cout << "255" << std::endl;
         for (double y = height; y > 0; y -= 1) {
             for (double x = 0; x < width ; x += 1) {
+                // std::cerr << "y: " << y << " x: " << x << std::endl;
                 Ray3D camRay = scene.cam.ray(x, y, width, height);
                 // calcul de la couleur du pixel
                 double vecLenght = 0;
@@ -137,11 +140,11 @@ int main(int argc, char **argv)
 
     rt::Point a(-50, -50, 100);
     rt::Point b(50, -50, 100);
-    rt::Point c(0, 50, 300);
+    rt::Point c(0, 50, 100);
     rt::Color color(255, 0, 0);
-
-    std::unique_ptr<rt::Hittable> triangle = std::make_unique<rt::Triangle3D>(a, b, c, color);
-    objs.push_back(std::move(triangle));
+    rt::Triangle3D triangle = rt::Triangle3D(a, b, c, color);
+    triangle.rotate({0, 1, 0}, 90);
+    objs.push_back(std::make_unique<rt::Triangle3D>(triangle));
 
     try {
         rconf.readSpheres(objs);
