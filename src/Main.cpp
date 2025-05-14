@@ -25,8 +25,8 @@
 #include "RayConfig.hpp"
 #include "Hittable.hpp"
 
-#define ERROR_MARGIN 0.001
-#define INRANGE(hit,light) std::abs(hit.x - light.x) < ERROR_MARGIN \
+#define ERROR_MARGIN 0.01
+#define ISCLOSE(hit,light) std::abs(hit.x - light.x) < ERROR_MARGIN \
                         && std::abs(hit.y - light.y) < ERROR_MARGIN \
                         && std::abs(hit.z - light.z) < ERROR_MARGIN
 #define BIGGEST(v1, v2) v1 > v2 ? v1 : v2
@@ -44,8 +44,10 @@ namespace rt
             }
             Point blockPoint;
             if (otherObj->hits(shadowRay, blockPoint, 2)
-                && Vector(blockPoint - light->getOrigin()).length() < shadowRay.direction.length())
+                && Vector(blockPoint - light->getOrigin()).length() < shadowRay.direction.length()
+                && ISCLOSE(shadowRay.direction.normalize(), Vector(blockPoint - light->getOrigin()).normalize())) {
                 return true;
+            }
         }
         return false;
     }
@@ -64,7 +66,7 @@ namespace rt
             if (not obj->hits(shadowRay, lightHPoint, 2))
                 continue;
             if (not isBlocked(scene, shadowRay, obj, light)
-                && INRANGE(hPoint, lightHPoint)) {
+                && ISCLOSE(hPoint, lightHPoint)) {
                 incidence = obj->getNormal(hPoint).getIncidence(shadowVec) - 90;
                 pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
                     ? light->brightness * (incidence / 90) : pixelBrightness;
@@ -93,7 +95,8 @@ namespace rt
                 Color color;
                 for (size_t i = 0; i < scene.objs.size(); ++i) {
                     Point hPoint;
-                    if (scene.objs[i]->hits(camRay, hPoint, 2)) {
+                    if (scene.objs[i]->hits(camRay, hPoint, 2)
+                    && ISCLOSE(camRay.direction.normalize(), Vector(hPoint - scene.cam.origin).normalize())) {
                         if (vecLenght == 0 || Vector(hPoint - scene.cam.origin).length() < vecLenght) {
                             color = scene.objs[i]->getColor();
                             index = i;
