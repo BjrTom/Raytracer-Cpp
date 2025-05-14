@@ -17,13 +17,28 @@
 #define TIME(start, actual) (actual - start) / (double)CLOCKS_PER_SEC
 #define FPS 60
 
+
 class SFMLModule {
 public:
     SFMLModule(const std::string &title, size_t x, size_t y):
         _window(sf::VideoMode(x, y), title, sf::Style::Titlebar), _clock(std::clock()) {}
     ~SFMLModule() { this->_window.close(); }
 
-    void draw(const uint8_t *pixels)
+    bool pollEvents()
+    {
+        sf::Event event;
+
+        if (!this->_window.pollEvent(event))
+            return false;
+        if (event.type == sf::Event::Closed)
+            return true;
+        else if (event.key.code == sf::Keyboard::Q and event.type == sf::Event::KeyPressed)
+            return true;
+        else
+            return false;
+    }
+
+    void display(const uint8_t *pixels)
     {
         std::clock_t cur(std::clock());
 

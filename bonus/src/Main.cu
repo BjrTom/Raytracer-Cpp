@@ -5,10 +5,8 @@
 ** Main
 */
 
-#include <algorithm>
 #include <iostream>
-#include <vector>
-#include <memory>
+#include <thread>
 
 #include "RayConfig.cuh"
 #include "PixelCompute.cuh"
@@ -90,6 +88,17 @@ void splitlines(const rt::Camera &cam, const rt::Scene &cudaScene,
         splitlines(cam, cudaScene, cudaStart, cudaArray, array, start + height);
 }
 
+template <typename ...Args>
+void displayThread(std::atomic<bool> &end, uint8_t *pixels, Args ...args)
+{
+    SFMLModule window(args...);
+
+    while (not window.pollEvents())
+        window.display(pixels);
+
+    end.store(true);
+}
+
 int main(int argc, char *const *argv)
 {
     if (!checkArgs(argc, argv))
@@ -111,11 +120,12 @@ int main(int argc, char *const *argv)
     cudaMalloc(&cudaArray, sizeof(uint32_t) * READ_SIZE);
     cudaMalloc(&cudaStart, sizeof(size_t));
 
-    splitlines(cam, *cudaScene, cudaStart, cudaArray, array);
-    SFMLModule window("RayTracer", cam.screen.width.x, cam.screen.height.y);
+    std::atomic<bool> end(false);
+    std::jthread display(displayThread<std::string, size_t, size_t>, std::ref(end), array,
+        "RayTracer", cam.screen.width.x, cam.screen.height.y);
 
-    while(true)
-        window.draw(array);
+    while (not end.load())
+        splitlines(cam, *cudaScene, cudaStart, cudaArray, array);
     free(array);
     return 0;
 }
