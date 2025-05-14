@@ -9,9 +9,6 @@
 
 #include "IAObject3D.hpp"
 
-#define WIDTH 192
-#define HEIGHT 108
-
 namespace rt
 {
     class Screen3D: virtual public AObject3D {
@@ -22,7 +19,15 @@ namespace rt
         ~Screen3D() override {}
 
         void transform(const Vector &) override {}
-        void rotate(const Vector &) override {}
+        void rotate(const Vector &axis, double angle) override 
+        {
+            Vector screenDir = this->getOrigin() - this->origin;
+
+            this->width = this->width.rotate(axis, angle);
+            this->height = this->height.rotate(axis, angle);
+            screenDir = screenDir.rotate(axis, angle);
+            this->setOrigin(this->origin + screenDir);
+        }
 
         Point pointAt(double u, double v, double resX, double resY) const
         { return this->origin + ((this->width * u) / resX) + ((this->height * v) / resY); }

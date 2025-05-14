@@ -20,7 +20,7 @@ namespace rt
 
         bool hits(const Ray3D &, Point &, int) const override { return false; }
         void transform(const Vector &) override {}
-        void rotate(const Vector &) override {}
+        void rotate(const Vector &, double) override {}
         Vector getNormal(const Point &) const { return Vector(); }
 
         Vector height;
