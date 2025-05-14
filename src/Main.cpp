@@ -18,6 +18,7 @@
 #include "Plane.hpp"
 #include "Ray3D.hpp"
 #include "Cylinder3D.hpp"
+#include "Cone.hpp"
 #include "Sphere3D.hpp"
 #include "Triangle3D.hpp"
 #include "Rectangle3D.hpp"
@@ -151,8 +152,8 @@ int main(int argc, char **argv)
     triangle.rotate({0, 1, 0}, 90);
     // objs.push_back(std::make_unique<rt::Triangle3D>(triangle));
 
-    rt::Cylinder cylinder = rt::Cylinder({10, -30, 10}, 10, 30, {60, 255, 60}, {0, 1, 0});
-    objs.push_back(std::make_unique<rt::Cylinder>(cylinder));
+    rt::Cone cone = rt::Cone({10, 30, 10}, 10, 30, {60, 255, 60}, {0, -1, 0});
+    objs.push_back(std::make_unique<rt::Cone>(cone));
 
     try {
         rconf.readSpheres(objs);
