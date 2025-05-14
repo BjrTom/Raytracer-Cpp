@@ -21,9 +21,6 @@ namespace rt
         virtual void translate(const Vector &translation) = 0;
         virtual void transform(const Vector &transformation) = 0;
         virtual void rotate(const Vector &rotation) = 0;
-
-        virtual Color getColor() const = 0;
-        virtual Point getOrigin() const = 0;
     };
 
     class AObject3D: virtual public IObject3D {
@@ -33,13 +30,12 @@ namespace rt
             origin(origin), color(color) {}
         ~AObject3D() override {}
 
-        Point origin;
-        Color color;
         // Point center;
 
     public:
         void translate(const Vector &var) override { this->origin += var; }
-        Point getOrigin() const { return this->origin; }
-        Color getColor() const { return this->color; } 
+
+        Point origin;
+        Color color;
     };
 }

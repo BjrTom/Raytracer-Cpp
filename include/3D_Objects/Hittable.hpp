@@ -13,6 +13,7 @@ namespace rt
 {
     class Hittable: public AObject3D {
     public:
+        Hittable(): AObject3D() {}
         Hittable(const Point &origin, const Color &color):
             AObject3D(origin, color) {}
         ~Hittable() = default;

@@ -20,7 +20,7 @@ namespace rt {
             return false;
 
         double inv_det = 1.0 / det;
-        Vector s = ray.getOrigin() - a;
+        Vector s = ray.origin - a;
         double u = inv_det * s.dot(h);
 
         if (u < 0.0 || u > 1.0)
@@ -34,7 +34,7 @@ namespace rt {
 
         double t = inv_det * edge2.dot(q);
         if (t > EPSILON) {
-            hPoint = ray.getOrigin() + ray.direction * t;
+            hPoint = ray.origin + ray.direction * t;
             return true;
         }
 

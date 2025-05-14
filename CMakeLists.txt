@@ -9,10 +9,12 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/include/3D_Objects
     ${PROJECT_SOURCE_DIR}/include/2D_Objects
     ${PROJECT_SOURCE_DIR}/include/Attributes
+    ${PROJECT_SOURCE_DIR}/include/Design_Patterns
     )
 
 set(SRC
     src/Main.cpp
+    src/PrimitiveFactory.cpp
     src/RayConfig.cpp
     src/Sphere3D.cpp
     src/IAObject.cpp

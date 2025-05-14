@@ -12,6 +12,7 @@
 
 #include "RayConfig.hpp"
 #include "Hittable.hpp"
+#include "Exceptions.hpp"
 
 RayConfig::RayConfig(const std::string &filename): _filename(filename)
 {
@@ -26,116 +27,56 @@ RayConfig::RayConfig(const std::string &filename): _filename(filename)
     _cfg.setAutoConvert(true);
 }
 
-// Reads rt::Color if possible
-bool lookupColor(const libconfig::Setting &root, rt::Color &dest)
+bool RayConfig::getHittable(HittableVector &hittables, libconfig::Setting &object,
+    const std::string &type)
 {
-    try {
-        root["color"].lookupValue("r", dest.r);
-        root["color"].lookupValue("g", dest.g);
-        root["color"].lookupValue("b", dest.b);
-        return true;
-    } catch (libconfig::SettingNotFoundException &e) {
+    std::map<std::string, std::vector<double>> settings;
+
+    for (int i = 0; i < object.getLength(); i++) {
+        auto &var = object[i];
+        std::string name = var.getName();
+        std::vector<double> values;
+
+        if (var.isArray()) {
+            for (int j = 0; j < var.getLength(); j++)
+                values.push_back(var[j]);
+            settings.emplace(name, values);
+        }
+        if (var.isNumber()) {
+            values.push_back(int(var));
+            settings.emplace(name, values);
+        }
+    }
+    if (object.getLength() == 0)
         return false;
-    }
+    hittables.push_back(_PFactory.createShape(type, settings));
+    return true;
 }
 
-bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char *value=NULL)
+bool RayConfig::getHittableList(HittableVector &hittables,
+    const libconfig::Setting &parent, const std::string &type)
 {
-    if (value == NULL)
-        return root.lookupValue("x", point.x)
-            && root.lookupValue("y", point.y)
-            && root.lookupValue("z", point.z);
-    try {
-        root[value].lookupValue("x", point.x);
-        root[value].lookupValue("y", point.y);
-        root[value].lookupValue("z", point.z);
-        return true;
-    } catch (libconfig::SettingNotFoundException &e) {
+    if (!parent.exists(type) || !parent[type].isList())
         return false;
-    }
+    auto &objects = parent[type];
+    for (int i = 0; i < objects.getLength(); i++)
+        try {
+            getHittable(hittables, objects[i], type);
+        } catch (ParseError &e) {
+            throw ParseError("at line " + std::to_string(objects[i].getSourceLine()) + ":" + e.what());
+        }
+    return true;
 }
 
-void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs)
+HittableVector RayConfig::readPrimitives()
 {
-    const libconfig::Setting &spheres = _cfg.getRoot()["primitives"]["spheres"];
+    HittableVector hittables;
 
-    for(int i = 0; i < spheres.getLength(); ++i) {
-        const libconfig::Setting &sphere = spheres[i];
-        rt::Point pos;
-        rt::Color color;
-        double r;
-
-        if (!( lookupVector(sphere, pos) && sphere.lookupValue("r", r)))
-            throw ParseError("Missing position values for sphere nb." + std::to_string(i));
-        if (!lookupColor(sphere, color))
-            throw ParseError("Missing or invalid color values for sphere nb." + std::to_string(i));
-        objs.push_back(std::make_unique<rt::Sphere3D>(pos, r, color));
-    }
-}
-
-// scene.objs.push_back(std::make_unique<Plane>(Color(119,158,219), Vector(0, 0, 1), Point(0, 0, 200)));
-// { axis = "Y"; position = -20; color = { r = 64; g = 64; b = 255; }; }
-void RayConfig::readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs)
-{
-    const libconfig::Setting &planes = _cfg.getRoot()["primitives"]["planes"];
-
-    for(int i = 0; i < planes.getLength(); ++i) {
-        const libconfig::Setting &plane = planes[i];
-        rt::Point pos;
-        rt::Point normal;
-        rt::Color color;
-
-        if (!( lookupVector(plane, pos, "position") && lookupVector(plane, normal, "normal")))
-            throw ParseError("Missing position values for plane nb." + std::to_string(i));
-        if (!lookupColor(plane, color))
-            throw ParseError("Missing or invalid color values for plane nb." + std::to_string(i));
-        objs.push_back(std::make_unique<rt::Plane>(color, normal, pos));
-    }
-}
-
-void RayConfig::readLights(std::vector<std::unique_ptr<rt::LightSource>> &lightsObjs)
-{
-    const libconfig::Setting &lights = _cfg.getRoot()["lights"]["point"];
-
-    for(int i = 0; i < lights.getLength(); ++i) {
-        const libconfig::Setting &light = lights[i];
-        rt::Point pos;
-        rt::Color color;
-        float brightness;
-
-        if (!(lookupVector(light, pos)))
-            throw ParseError("Missing position values for point light nb." + std::to_string(i));
-        if (!lookupColor(light, color))
-            color = {255, 255, 255};
-        if (!light.lookupValue("brightness", brightness)
-            || brightness > 1 || brightness < 0)
-            brightness = 1;
-        lightsObjs.push_back(std::make_unique<rt::LightSource>(pos, color, brightness));
-    }
-}
-
-/* Calcul FOV: F=A/tan(a) ou F = distance de l'origine, A = écran.X / 2 et a = fov / 2*/
-rt::Camera RayConfig::readCamera(void)
-{
-    const libconfig::Setting &camera = _cfg.getRoot()["camera"];
-    double width, height;
-    rt::Point position;
-    rt::Point rotation;
-    double fov;
-
-    if (!(lookupVector(camera, position, "position")))
-        throw ParseError("Missing position values for camera.");
-    if (!(camera["resolution"].lookupValue("width", width)
-        && camera["resolution"].lookupValue("height", height)))
-        throw ParseError("Missing resolution for camera.");
-    if (!(camera.lookupValue("fieldOfView", fov)))
-        throw ParseError("Missing FOV for camera.");
-    if (!(lookupVector(camera["resolution"], rotation))) {}
-
-    return rt::Camera(
-        rt::Point(position.x, position.y, position.z),
-        rt::Screen3D(
-            {position.x - (width / 2),  position.y - (height / 2),  position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
-            {width, 0, 0}, {0, height, 0})
-        );
+    if (!_cfg.exists("primitives") || !_cfg.getRoot()["primitives"].isAggregate())
+        throw ParseError("No primitives");
+    auto &primitives = _cfg.getRoot()["primitives"];
+    getHittableList(hittables, primitives, "spheres");
+    getHittableList(hittables, primitives, "planes");
+    std::cout << "made spheres ?" << std::endl;
+    return hittables;
 }

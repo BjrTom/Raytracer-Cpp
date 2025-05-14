@@ -12,38 +12,23 @@
 #include <exception>
 #include <vector>
 
-#include "Rectangle3D.hpp"
-#include "Camera.hpp"
-#include "Light.hpp"
+#include "PrimitiveFactory.hpp"
+#include "LightFactory.hpp"
 
-#include "Sphere3D.hpp"
-#include "Plane.hpp"
+using HittableVector = std::vector<std::unique_ptr<rt::Hittable>>;
 
 class RayConfig {
     public:
         RayConfig(const std::string &filename);
 
-        void readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs);
-        void readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs);
-        void readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights);
-        rt::Camera readCamera(void);
-
-        class FileError: public std::exception {
-            public:
-                FileError(const std::string &msg): _str("File: " + msg) {}
-                const char *what() const throw() override { return _str.c_str(); }
-            private:
-                std::string _str;
-        };
-        class ParseError: public std::exception {
-            public:
-                ParseError(const std::string &msg): _str("Parse: " + msg) {}
-                const char *what() const throw() override { return _str.c_str(); }
-            private:
-                std::string _str;
-        };
+        HittableVector readPrimitives();
+        bool getHittableList(HittableVector &hittables,
+            const libconfig::Setting &parent, const std::string &type);
+        bool getHittable(HittableVector &hittables,
+            libconfig::Setting &object, const std::string &type);
 
     private:
         libconfig::Config _cfg;
         std::string _filename;
+        PrimitiveFactory _PFactory;
 };

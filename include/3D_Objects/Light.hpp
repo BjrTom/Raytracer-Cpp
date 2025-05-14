@@ -19,6 +19,6 @@ namespace rt
         void transform(const Vector &) override {}
         void rotate(const Vector &) override {}
 
-        float brightness;
+        double brightness;
     };
 }

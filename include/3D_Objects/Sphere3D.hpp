@@ -14,6 +14,7 @@ namespace rt
 {
     class Sphere3D: virtual public Hittable {
     public:
+        Sphere3D() : Hittable(), radius(0) {}
         Sphere3D(const Point &origin, const double &radius, const Color &color):
             Hittable(origin, color), radius(radius) {}
         ~Sphere3D() = default;
