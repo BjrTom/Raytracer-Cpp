@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** raytracer
 ** File description:
-** Rectangle3D
+** Rectangle
 */
 
 #pragma once
@@ -12,15 +12,17 @@
 
 namespace rt
 {
-    class Rectangle3D: public Hittable  {
+    class Rectangle: public Hittable  {
     public:
-        Rectangle3D(const Point &origin, const Vector &height, const Vector &width, const Vector &depth,
+        Rectangle(): Hittable(), height(), width(), depth() {}
+        Rectangle(const Point &origin, const Vector &height, const Vector &width, const Vector &depth,
             const Color &color): Hittable (origin, color), height(height), width(width), depth(depth) {}
 
-        __device__ bool hits(const Ray3D &, Point &, int) const { return false; }
+        __device__ bool hits(const Ray &, Point &, int) const { return false; }
         __device__ Vector getNormal(const Point &) const { return Vector(); }
-        __device__ void transform(const Vector &) {}
-        __device__ void rotate(const Vector &) {}
+
+        void transform(const Vector &) {}
+        void rotate(const Vector &) {}
 
     private:
         Vector height, width, depth;

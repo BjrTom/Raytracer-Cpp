@@ -14,7 +14,7 @@
 #include <memory>
 
 namespace rt {
-    
+
     class Scene {
         public:
             Scene(std::vector<std::unique_ptr<Hittable>> &objs, std::vector<std::unique_ptr<LightSource>> &lights, Camera &cam)

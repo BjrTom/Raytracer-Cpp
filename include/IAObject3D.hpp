@@ -13,7 +13,7 @@
 
 namespace rt
 {
-    class Ray3D;
+    class Ray;
 
     class IObject3D {
     public:
@@ -44,6 +44,6 @@ namespace rt
         Point getOrigin() const { return this->origin; }
         Color getColor() const { return this->color; }
         void setOrigin(const Point &point) { this->origin = point; }
-        void setColor(const Color &color) { this->color = color; }  
+        void setColor(const Color &color) { this->color = color; }
     };
 }

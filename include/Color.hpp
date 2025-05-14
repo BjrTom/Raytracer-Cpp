@@ -5,16 +5,15 @@
 ** Color
 */
 
-#ifndef COLOR_HPP_
-#define COLOR_HPP_
+#pragma once
 
 namespace rt {
     class Color {
         public:
-            Color(const double &r, const double &g, const double &b, const double &a = 255)
-                : r(r), g(g), b(b), a(a) {}
-            Color()
-                : r(0), g(0), b(0), a(255) {} // Black
+            Color(const double &r, const double &g, const double &b, const double &a = 255):
+                r(r), g(g), b(b), a(a) {}
+            Color():
+                r(0), g(0), b(0), a(255) {} // Black
                 // : r(119), g(158), b(219), a(255) {} // Light Blue | //! TO FIX
 
 
@@ -49,6 +48,3 @@ namespace rt {
         }
     };
 }
-
-
-#endif /* !COLOR_HPP_ */

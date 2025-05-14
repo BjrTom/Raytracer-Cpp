@@ -16,12 +16,12 @@
 #include "Point.hpp"
 #include "Vector.hpp"
 #include "Plane.hpp"
-#include "Ray3D.hpp"
-#include "Cylinder3D.hpp"
+#include "Ray.hpp"
+#include "Cylinder.hpp"
 #include "Cone.hpp"
-#include "Sphere3D.hpp"
-#include "Triangle3D.hpp"
-#include "Rectangle3D.hpp"
+#include "Sphere.hpp"
+#include "Triangle.hpp"
+#include "Rectangle.hpp"
 #include "Light.hpp"
 #include "Scene.hpp"
 #include "RayConfig.hpp"
@@ -36,7 +36,7 @@
 namespace rt
 {
 
-    bool isBlocked(const Scene &scene, const Ray3D &shadowRay,
+    bool isBlocked(const Scene &scene, const Ray &shadowRay,
         const std::unique_ptr<rt::Hittable> &obj, std::unique_ptr<LightSource> &light)
     {
         for (std::unique_ptr<Hittable> &otherObj: scene.objs) {
@@ -63,7 +63,7 @@ namespace rt
 
         for (std::unique_ptr<LightSource> &light: scene.lights) {
             Vector shadowVec = hPoint - light->getOrigin();
-            Ray3D shadowRay(light->getOrigin(), shadowVec);
+            Ray shadowRay(light->getOrigin(), shadowVec);
             Point lightHPoint;
 
             if (not obj->hits(shadowRay, lightHPoint, 2))
@@ -71,8 +71,9 @@ namespace rt
             if (not isBlocked(scene, shadowRay, obj, light)
                 && ISCLOSE(hPoint, lightHPoint)) {
                 Vector normal = obj->getNormal(hPoint);
-                if ((Vector(obj->getOrigin() + normal) - shadowRay.getOrigin()).length() > (Vector(obj->getOrigin() - normal) - shadowRay.getOrigin()).length())
-                    normal *= -1; 
+                if ((Vector(obj->getOrigin() + normal) - shadowRay.origin).length()
+                    > (Vector(obj->getOrigin() - normal) - shadowRay.origin).length())
+                    normal *= -1;
                 incidence = std::abs(obj->getNormal(hPoint).getIncidence(shadowVec) - 90);
                 // std::cerr << "Incindence = " << incidence << std::endl;
                 pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
@@ -97,7 +98,7 @@ namespace rt
         for (double y = 0; y < height; y += 1) {
             for (double x = 0; x < width ; x += 1) {
                 // std::cerr << "y: " << y << " x: " << x << std::endl;
-                Ray3D camRay = scene.cam.ray(x, y, width, height);
+                Ray camRay = scene.cam.ray(x, y, width, height);
                 hasHit = false;
                 // calcul de la couleur du pixel
                 double vecLenght = 0;
@@ -148,9 +149,9 @@ int main(int argc, char **argv)
     rt::Point b(50, -50, 100);
     rt::Point c(0, 50, 100);
     rt::Color color(255, 0, 0);
-    rt::Triangle3D triangle = rt::Triangle3D(a, b, c, color);
+    rt::Triangle triangle = rt::Triangle(a, b, c, color);
     triangle.rotate({0, 1, 0}, 90);
-    // objs.push_back(std::make_unique<rt::Triangle3D>(triangle));
+    // objs.push_back(std::make_unique<rt::Triangle>(triangle));
 
     rt::Cone cone = rt::Cone({10, 30, 10}, 10, 30, {60, 255, 60}, {0, -1, 0});
     objs.push_back(std::make_unique<rt::Cone>(cone));

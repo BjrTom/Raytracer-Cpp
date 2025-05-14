@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "Ray3D.cuh"
+#include "Ray.cuh"
 #include "IAObject3D.cuh"
 
 namespace rt
@@ -19,7 +19,7 @@ namespace rt
             AObject3D(origin, color) {}
 
     public:
-        __device__ bool hits(const Ray3D &ray, Point &hPoint, int racine) const {}
+        __device__ bool hits(const Ray &ray, Point &hPoint, int racine) const {}
         __device__ Vector getNormal(const Point &hPoint) const {}
     };
 }

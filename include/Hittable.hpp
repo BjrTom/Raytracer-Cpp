@@ -15,9 +15,9 @@ namespace rt
     public:
         Hittable(const Point &origin, const Color &color):
             AObject3D(origin, color) {}
-        ~Hittable() = default;
+        virtual ~Hittable() = default;
 
-        virtual bool hits(const Ray3D &ray, Point &hPoint, int racine) const = 0;
+        virtual bool hits(const Ray &ray, Point &hPoint, int racine) const = 0;
         virtual Vector getNormal(const Point &hPoint) const = 0;
     };
 }

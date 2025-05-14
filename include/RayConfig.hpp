@@ -12,11 +12,11 @@
 #include <exception>
 #include <vector>
 
-#include "Rectangle3D.hpp"
+#include "Rectangle.hpp"
 #include "Camera.hpp"
 #include "Light.hpp"
 
-#include "Sphere3D.hpp"
+#include "Sphere.hpp"
 #include "Plane.hpp"
 
 class RayConfig {

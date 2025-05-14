@@ -13,12 +13,12 @@ namespace rt
 {
     class LightSource: public AObject3D {
     public:
-        LightSource(): AObject3D(), brightness(0) {}
+        LightSource(): AObject3D(), brightness() {}
         LightSource(const Point &origin, const Color &color, float brightness):
             AObject3D(origin, color), brightness(brightness) {}
 
-        __device__ void transform(const Vector &) {}
-        __device__ void rotate(const Vector &) {}
+        void transform(const Vector &) {}
+        void rotate(const Vector &) {}
 
         float brightness;
     };

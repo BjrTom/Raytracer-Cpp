@@ -17,13 +17,10 @@ namespace rt
     class AObject {
     protected:
         __device__ __host__ AObject(): x(0), y(0), z(0) {}
-        __device__ __host__ AObject(AObject const &obj): x(obj.x), y(obj.y), z(obj.z) {}
+        __device__ __host__ AObject(const AObject &obj): x(obj.x), y(obj.y), z(obj.z) {}
         __device__ __host__ AObject(double x, double y, double z): x(x), y(y), z(z) {}
 
     public:
-        AObject round() const
-        { return AObject(std::round(this->x), std::round(this->y), std::round(this->z)); }
-
         __device__ __host__ OPEQ(+=, AObject, AObject) { this->x += var.x; this->y += var.y; this->z += var.z; return *this; }
         __device__ __host__ OPEQ(-=, AObject, AObject) { this->x -= var.x; this->y -= var.y; this->z -= var.z; return *this; }
         __device__ __host__ OPEQ(*=, AObject, AObject) { this->x *= var.x; this->y *= var.y; this->z *= var.z; return *this; }

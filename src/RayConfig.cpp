@@ -69,7 +69,7 @@ void RayConfig::readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs)
             throw ParseError("Missing position values for sphere nb." + std::to_string(i));
         if (!lookupColor(sphere, color))
             throw ParseError("Missing or invalid color values for sphere nb." + std::to_string(i));
-        objs.push_back(std::make_unique<rt::Sphere3D>(pos, r, color));
+        objs.push_back(std::make_unique<rt::Sphere>(pos, r, color));
     }
 }
 
@@ -134,7 +134,7 @@ rt::Camera RayConfig::readCamera(void)
 
     return rt::Camera(
         rt::Point(position.x, position.y, position.z),
-        rt::Screen3D(
+        rt::Screen(
             {position.x - (width / 2),  position.y + (height / 2),  position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
             {width, 0, 0}, {0, -height, 0})
         );

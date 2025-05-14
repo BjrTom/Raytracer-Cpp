@@ -25,11 +25,13 @@ bool checkArgs(int argc, char *const *argv) {
     return true;
 }
 
-void checkShapes(RayConfig &rconf, rt::Camera &cam,
-    std::vector<std::unique_ptr<rt::Sphere3D>> &spheres,
+rt::Camera checkShapes(RayConfig &rconf,
+    std::vector<std::unique_ptr<rt::Sphere>> &spheres,
     std::vector<std::unique_ptr<rt::Plane>> &planes,
     std::vector<std::unique_ptr<rt::LightSource>> &lights)
 {
+    rt::Camera cam;
+
     try { rconf.readSpheres(spheres); }
     catch (libconfig::SettingNotFoundException &e) { std::cerr << "No spheres" << e.what() << std::endl; }
     try { rconf.readPlans(planes); }
@@ -38,6 +40,8 @@ void checkShapes(RayConfig &rconf, rt::Camera &cam,
     catch (libconfig::SettingNotFoundException &e) { std::cerr << "No Lights " << e.what() << std::endl; }
     try { cam = rconf.readCamera(); }
     catch (libconfig::SettingNotFoundException &e) { std::cerr << "No Cam " << e.what() << std::endl; }
+
+    return cam;
 }
 
 template<typename T>
@@ -55,19 +59,19 @@ T *CudAlloc(std::vector<std::unique_ptr<T>> &vec)
     return cudaVec;
 }
 
-rt::Scene *cudAllocScene(rt::Camera *cudaCam,
-    std::vector<std::unique_ptr<rt::Sphere3D>> &spheres,
+rt::scene *cudAllocScene(rt::Camera *cudaCam,
+    std::vector<std::unique_ptr<rt::Sphere>> &spheres,
     std::vector<std::unique_ptr<rt::Plane>> &planes,
-    std::vector<std::unique_ptr<rt::Triangle3D>> &triangles,
+    std::vector<std::unique_ptr<rt::Triangle>> &triangles,
     std::vector<std::unique_ptr<rt::LightSource>> &lights)
 {
-    rt::Sphere3D *cudaSpheres(CudAlloc(spheres));
+    rt::Sphere *cudaSpheres(CudAlloc(spheres));
     rt::Plane *cudaPlanes(CudAlloc(planes));
-    rt::Triangle3D *cudaTriangles(CudAlloc(triangles));
+    rt::Triangle *cudaTriangles(CudAlloc(triangles));
     rt::LightSource *cudaLights(CudAlloc(lights));
     // rt::Camera *cudaCam(nullptr);
-    rt::Scene *cudaScene(nullptr);
-    rt::Scene scene(cudaSpheres, cudaPlanes, cudaTriangles, cudaLights, *cudaCam,
+    rt::scene *cudaScene(nullptr);
+    rt::scene scene(cudaSpheres, cudaPlanes, cudaTriangles, cudaLights, *cudaCam,
         spheres.size(), planes.size(), triangles.size(), lights.size());
 
     cudaMalloc(&cudaScene, sizeof(scene));
@@ -75,20 +79,20 @@ rt::Scene *cudAllocScene(rt::Camera *cudaCam,
     return cudaScene;
 }
 
-void splitlines(const rt::Camera &cam, const rt::Scene &cudaScene, rt::Camera *cudaCam,
+void splitlines(const rt::Camera &cam, const rt::scene &cudaScene, rt::Camera *cudaCam,
     size_t *cudaStart, uint8_t *cudaPixels, u_int8_t *pixels, size_t start = 0)
 {
-    size_t newHeight(std::min(READ_SIZE / cam.screen.width.x, cam.screen.height.y - start));
+    size_t newHeight(std::min(READ_SIZE / cam.screen.width.length(), cam.screen.height.length() - start));
     size_t height(std::min(newHeight, size_t(512)));
-    size_t size(height * cam.screen.width.x);
+    size_t size(height * cam.screen.width.length());
 
     cudaMemcpy(cudaCam, &cam, sizeof(cam), cudaMemcpyHostToDevice);
     cudaMemcpy(cudaStart, &start, sizeof(start), cudaMemcpyHostToDevice);
-    rt::PixelCompute<<<cam.screen.width.x, height>>>(cudaScene, cudaPixels, *cudaStart);
-    cudaMemcpy(pixels + sizeof(uint32_t) * size_t(start * cam.screen.width.x),
+    rt::PixelCompute<<<cam.screen.width.length(), height>>>(cudaScene, cudaPixels, *cudaStart);
+    cudaMemcpy(pixels + sizeof(uint32_t) * size_t(start * cam.screen.width.length()),
         cudaPixels, sizeof(uint32_t) * size, cudaMemcpyDeviceToHost);
 
-    if (height < size_t(cam.screen.height.y - start))
+    if (height < size_t(cam.screen.height.length() - start))
         splitlines(cam, cudaScene, cudaCam, cudaStart, cudaPixels, pixels, start + height);
 }
 
@@ -108,35 +112,33 @@ int main(int argc, char *const *argv)
     if (!checkArgs(argc, argv))
         return 84;
     RayConfig rconf(argv[1]);
-    std::vector<std::unique_ptr<rt::Sphere3D>> spheres;
+    std::vector<std::unique_ptr<rt::Sphere>> spheres;
     std::vector<std::unique_ptr<rt::Plane>> planes;
-    std::vector<std::unique_ptr<rt::Triangle3D>> triangles;
+    std::vector<std::unique_ptr<rt::Triangle>> triangles;
     std::vector<std::unique_ptr<rt::LightSource>> lights;
     rt::Camera *cudaCam(nullptr);
     uint8_t *cudaPixels(nullptr);
     size_t *cudaStart(nullptr);
-    rt::Camera cam;
-
-    checkShapes(rconf, cam, spheres, planes, lights);
+    rt::Camera cam(checkShapes(rconf, spheres, planes, lights));
 
     rt::Point a(-50, -50, 100);
     rt::Point b(50, -50, 100);
     rt::Point c(0, 50, 100);
     rt::Color color(255, 0, 0);
-    std::unique_ptr<rt::Triangle3D> triangle(std::make_unique<rt::Triangle3D>(a, b, c, color));
+    std::unique_ptr<rt::Triangle> triangle(std::make_unique<rt::Triangle>(a, b, c, color));
     triangles.push_back(std::move(triangle));
 
     cudaMalloc(&cudaCam, sizeof(cam));
     cudaMalloc(&cudaStart, sizeof(size_t));
     cudaMalloc(&cudaPixels, sizeof(uint32_t) * READ_SIZE);
-    rt::Scene *cudaScene(cudAllocScene(cudaCam, spheres, planes, triangles, lights));
-    uint8_t *pixels((u_int8_t *)calloc(cam.screen.width.x * cam.screen.height.y, sizeof(u_int32_t)));
+    rt::scene *cudaScene(cudAllocScene(cudaCam, spheres, planes, triangles, lights));
+    uint8_t *pixels((u_int8_t *)calloc(cam.screen.width.length() * cam.screen.height.length(), sizeof(u_int32_t)));
 
     std::atomic<bool> end(false);
     std::jthread display(
         displayThread<std::string, size_t, size_t>,
         std::ref(end), std::ref(cam), pixels,
-        "RayTracer", cam.screen.width.x, cam.screen.height.y
+        "RayTracer", cam.screen.width.length(), cam.screen.height.length()
     );
 
     while (not end.load())

@@ -8,24 +8,24 @@
 #pragma once
 
 #include <cmath>
-#include "Ray3D.cuh"
+#include "Ray.cuh"
 #include "Hittable.cuh"
 
 namespace rt
 {
-    class Sphere3D: public Hittable {
+    class Sphere: public Hittable {
     public:
-        Sphere3D(): Hittable(), radius(0) {}
-        Sphere3D(const Point &origin, const double &radius, const Color &color):
+        Sphere(): Hittable(), radius() {}
+        Sphere(const Point &origin, const double &radius, const Color &color):
             Hittable(origin, color), radius(radius) {}
 
-        __device__ bool hits(const Ray3D &ray, Point &hPoint, int racine) const
+        __device__ bool hits(const Ray &ray, Point &hPoint, int racine) const
         {
             Vector N = this->origin - ray.origin;
 
             double a = ray.direction.dot(ray.direction);
             double b = ray.direction.dot(N) * -2;
-            double c = N.dot(N) - std::pow(this->radius, 2);
+            double c = N.dot(N) - (this->radius * this->radius);
 
             double delta = std::pow(b, 2) - 4 * a * c;
 
@@ -40,10 +40,8 @@ namespace rt
         __device__ Vector getNormal(const Point &hPoint) const
         { return hPoint - this->origin; }
 
-        __device__ __host__ void transform(const Vector &) {}
-
-        __device__ __host__ void rotate(const Vector &) {}
-
+        void transform(const Vector &) {}
+        void rotate(const Vector &, double) {}
     private:
         double radius;
     };

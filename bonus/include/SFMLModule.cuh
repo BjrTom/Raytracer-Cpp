@@ -37,7 +37,7 @@ public:
             if (event.key.code == sf::Keyboard::Q)
                 return true;
             else if (event.key.code == sf::Keyboard::W)
-                cam.origin.x += 1;
+                cam.rotate({0, 1, 0}, TO_RADIAN(1));
         }
         return false;
     }

@@ -9,9 +9,6 @@ include_directories(${PROJECT_SOURCE_DIR}/include)
 set(SRC
     src/Main.cpp
     src/RayConfig.cpp
-    src/Sphere3D.cpp
-    src/IAObject.cpp
-    src/Plane.cpp
 )
 
 add_compile_options(-Wall -Wextra -Werror)

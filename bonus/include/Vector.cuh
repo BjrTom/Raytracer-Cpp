@@ -24,25 +24,37 @@ namespace rt
         __device__ Vector round() const
         { return Vector(std::round(this->x), std::round(this->y), std::round(this->z)); }
 
-        __device__ double length() const
-        { return std::sqrt(std::pow(this->x, 2) + std::pow(this->y, 2) + std::pow(this->z, 2)); }
-
-        __device__ double dot(Vector const &var) const
-        { return (this->x * var.x) + (this->y * var.y) + (this->z * var.z); }
-
-        __device__ Vector normalize()
-        { return *this / this->length(); }
-
         __device__ double getIncidence(const Vector &shadowVec) const
         { return TO_DEGREE(std::acos(this->dot(shadowVec) / (this->length() * shadowVec.length()))); }
 
-        __device__ Vector cross(const Vector &var) const
+        __device__ double lengthSquared() const
+        { return std::pow(this->x, 2) + std::pow(this->y, 2) + std::pow(this->z, 2); }
+
+        __device__ __host__ double length() const
+        { return std::sqrt(std::pow(this->x, 2) + std::pow(this->y, 2) + std::pow(this->z, 2)); }
+
+        __device__ __host__ double dot(Vector const &var) const
+        { return (this->x * var.x) + (this->y * var.y) + (this->z * var.z); }
+
+        __device__ __host__ Vector normalize() const
+        { return *this / this->length(); }
+
+        __device__ __host__ Vector cross(const Vector &var) const
         {
             return Vector(
                 this->y * var.z - this->z * var.y,
                 this->z * var.x - this->x * var.z,
                 this->x * var.y - this->y * var.x
             );
+        }
+
+        Vector rotate(const Vector &axis, double angle) const
+        {
+            double cosinus = std::cos(angle);
+            double sinus = std::sin(angle);
+            Vector k = axis.normalize();
+
+            return (*this * cosinus) + (k.cross(*this) * sinus) + (k * (k.dot(*this)) * (1 - cosinus));
         }
 
         __device__ __host__ OP(+, Vector, AObject) { return Vector(this->x + var.x, this->y + var.y, this->z + var.z); }
