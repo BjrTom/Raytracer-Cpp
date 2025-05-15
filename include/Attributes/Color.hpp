@@ -14,10 +14,9 @@ namespace rt {
     class Color {
         public:
             Color(const double &r, const double &g, const double &b, const double &a = 255):
-                r(r), g(g), b(b), a(a) {}
+                r(r/255.0), g(g/255.0), b(b/255.0), a(a/255.0) { clamp(); }
 
-            Color():
-                r(0), g(0), b(0), a(255) {}
+            Color(): r(1), g(1), b(1), a(1) {}
 
             double r, g, b, a;
 

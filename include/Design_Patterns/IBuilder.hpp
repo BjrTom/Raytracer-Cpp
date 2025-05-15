@@ -5,16 +5,16 @@
 ** IBuilder
 */
 
-#ifndef IBUILDER_HPP_
-#define IBUILDER_HPP_
+#pragma once
 
 #include <vector>
+
+#include "Exceptions.hpp"
+
+#define CHECK_SIZE(vec, s) if (vec.size() != int(s)) throw ParseError("Invalid Number of arguments");
 
 class IBuilder {
     public :
         virtual void reset() = 0;
-        virtual void setOrigin(const std::vector<double> &v) = 0;
         virtual void setColor(const std::vector<double> &v) = 0;
 };
-
-#endif /* !IBUILDER_HPP_ */

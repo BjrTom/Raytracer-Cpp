@@ -11,10 +11,10 @@
 
 namespace rt
 {
-    class LightSource: public AObject3D {
+    class PointLight: public AObject3D {
     public:
-        LightSource(): AObject3D(), brightness() {}
-        LightSource(const Point &origin, const Color &color, float brightness):
+        PointLight(): AObject3D(), brightness() {}
+        PointLight(const Point &origin, const Color &color, float brightness):
             AObject3D(origin, color), brightness(brightness) {}
 
         void transform(const Vector &) {}

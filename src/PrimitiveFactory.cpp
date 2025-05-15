@@ -22,7 +22,7 @@ std::unique_ptr<rt::Hittable> PrimitiveFactory::createSphere(const Values &map)
     if (!map.contains("position") || !map.contains("radius"))
         throw ParseError("Missing position or radius");
     _sphereB.setOrigin(map.at("position"));
-    _sphereB.setRadius(map.at("radius").front());
+    _sphereB.setRadius(map.at("radius"));
     if (map.contains("color"))
         _sphereB.setColor(map.at("color"));
     if (map.contains("rotation"))

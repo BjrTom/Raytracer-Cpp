@@ -20,7 +20,7 @@ namespace rt
         const Sphere *spheres;
         const Plane *planes;
         const Triangle *triangles;
-        const LightSource *lights;
+        const PointLight *lights;
         const Camera &cam;
         size_t sphereSize;
         size_t planeSize;

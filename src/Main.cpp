@@ -12,20 +12,9 @@
 #include <memory>
 #include <unistd.h>
 
-#include "Camera.hpp"
-#include "Point.hpp"
-#include "Vector.hpp"
-#include "Plane.hpp"
-#include "Ray.hpp"
-#include "Cylinder.hpp"
-#include "Cone.hpp"
-#include "Sphere.hpp"
-#include "Triangle.hpp"
-#include "Rectangle.hpp"
-#include "Light.hpp"
-#include "Scene.hpp"
+#include <Scene.hpp>
+
 #include "RayConfig.hpp"
-#include "Hittable.hpp"
 
 #include "PrimitiveFactory.hpp"
 
@@ -39,9 +28,9 @@ namespace rt
 {
 
     bool isBlocked(const Scene &scene, const Ray &shadowRay,
-        const std::unique_ptr<rt::Hittable> &obj, std::unique_ptr<LightSource> &light)
+        const std::unique_ptr<rt::Hittable> &obj, std::unique_ptr<PointLight> &light)
     {
-        for (std::unique_ptr<Hittable> &otherObj: scene.objs) {
+        for (auto &otherObj: scene.objs) {
             if (otherObj->color == obj->color
                 && otherObj->origin == obj->origin) {
                 continue;
@@ -63,25 +52,29 @@ namespace rt
         float pixelBrightness = ambiantLight;
         double incidence = 0;
 
-        for (std::unique_ptr<LightSource> &light: scene.lights) {
-            Vector shadowVec = hPoint - light->origin;
-            Ray shadowRay(light->origin, shadowVec);
-            Point lightHPoint;
+        (void)incidence;
+        (void)hPoint;
+        (void)scene;
+        (void)obj;
+        // for (std::unique_ptr<LightSource> &light: scene.lights) {
+        //     Vector shadowVec = hPoint - light->origin;
+        //     Ray shadowRay(light->origin, shadowVec);
+        //     Point lightHPoint;
 
-            if (not obj->hits(shadowRay, lightHPoint, 2))
-                continue;
-            if (not isBlocked(scene, shadowRay, obj, light)
-                && IS_CLOSE(hPoint, lightHPoint)) {
-                Vector normal = obj->getNormal(hPoint);
-                if ((Vector(obj->origin + normal) - shadowRay.origin).length()
-                    > (Vector(obj->origin - normal) - shadowRay.origin).length())
-                    normal *= -1;
-                incidence = std::abs(obj->getNormal(hPoint).getIncidence(shadowVec) - 90);
-                // std::cerr << "Incindence = " << incidence << std::endl;
-                pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
-                    ? light->brightness * (incidence / 90) : pixelBrightness;
-            }
-        }
+        //     if (not obj->hits(shadowRay, lightHPoint, 2))
+        //         continue;
+        //     if (not isBlocked(scene, shadowRay, obj, light)
+        //         && IS_CLOSE(hPoint, lightHPoint)) {
+        //         Vector normal = obj->getNormal(hPoint);
+        //         if ((Vector(obj->origin + normal) - shadowRay.origin).length()
+        //             > (Vector(obj->origin - normal) - shadowRay.origin).length())
+        //             normal *= -1;
+        //         incidence = std::abs(obj->getNormal(hPoint).getIncidence(shadowVec) - 90);
+        //         // std::cerr << "Incindence = " << incidence << std::endl;
+        //         pixelBrightness = light->brightness * (incidence / 90) > pixelBrightness
+        //             ? light->brightness * (incidence / 90) : pixelBrightness;
+        //     }
+        // }
         color *= BIGGEST(pixelBrightness, ambiantLight);
     }
 
@@ -142,13 +135,23 @@ int main(int argc, char **argv)
     if (!checkArgs(argc, argv))
         return 84;
     RayConfig rconf(argv[1]);
-    const auto &p = rconf.readPrimitives();
+    auto v = rconf.readPrimitives();
+    auto l = rconf.readLights();
+    auto c = rconf.readCamera();
 
-    for (auto &i : p) {
+    rt::Scene scene(v, l, c);
+
+    (void)scene;
+    std::cout << "objects :" << std::endl;
+    for (auto &i : v) {
         std::cout << i->color.r << "," << i->color.g << "," << i->color.b << std::endl;
     }
+    std::cout << "lights :" << std::endl;
+    for (auto &l : scene.lights) {
+        std::cout << l->color.r << "," << l->color.g << "," << l->color.b << std::endl;
+    }
     // std::vector<std::unique_ptr<rt::Hittable>> objs;
-    // std::vector<std::unique_ptr<rt::LightSource>> lights;
+    // std::vector<std::unique_ptr<rt::PointLight>> lights;
     // rt::Screen rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
     // rt::Point origin(0, 0, 0);
     // rt::Camera cam(origin, rec);
@@ -160,26 +163,6 @@ int main(int argc, char **argv)
     // std::unique_ptr<rt::Hittable> triangle = std::make_unique<rt::Triangle>(a, b, c, color);
     // objs.push_back(std::move(triangle));
 
-    // try {
-    //     rconf.readSpheres(objs);
-    // } catch (libconfig::SettingNotFoundException &e) {
-    //     std::cerr << "No spheres" << e.what() << std::endl;
-    // }
-    // try {
-    //     rconf.readPlans(objs);
-    // } catch (libconfig::SettingNotFoundException &e) {
-    //     std::cerr << "No Plans " << e.what() << std::endl;
-    // }
-    // try {
-    //     rconf.readLights(lights);
-    // } catch (libconfig::SettingNotFoundException &e) {
-    //     std::cerr << "No Lights " << e.what() << std::endl;
-    // }
-    // try {
-    //     cam = rconf.readCamera();
-    // } catch (libconfig::SettingNotFoundException &e) {
-    //     std::cerr << "No Cam " << e.what() << std::endl;
-    // }
     // rt::Scene scene(objs, lights, cam);
     // rt::print(scene);
     return 0;

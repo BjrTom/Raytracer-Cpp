@@ -8,10 +8,8 @@
 #pragma once
 
 #include <map>
-#include <functional>
 #include <memory>
 
-#include "Hittable.hpp"
 #include "PrimitiveBuilders.hpp"
 
 using Values = std::map<std::string, std::vector<double>>;
@@ -33,10 +31,10 @@ class PrimitiveFactory {
 
     private:
         std::map<std::string, Shape (PrimitiveFactory::*)(const Values &)> _creators;
-        std::unique_ptr<rt::Hittable> createSphere(const Values &);
+        Shape createSphere(const Values &);
         SphereBuilder _sphereB;
-        std::unique_ptr<rt::Hittable> createPlane(const Values &);
+        Shape createPlane(const Values &);
         PlaneBuilder _planeB;
-        std::unique_ptr<rt::Hittable> createTriangle(const Values &);
+        Shape createTriangle(const Values &);
         TriangleBuilder _triangleB;
 };

@@ -26,7 +26,7 @@ public:
 
     void readSpheres(std::vector<std::unique_ptr<rt::Sphere>> &objs);
     void readPlans(std::vector<std::unique_ptr<rt::Plane>> &objs);
-    void readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights);
+    void readLights(std::vector<std::unique_ptr<rt::PointLight>> &lights);
     rt::Camera readCamera(void);
 
     class FileError: public std::exception {

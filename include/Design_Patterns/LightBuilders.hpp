@@ -9,24 +9,65 @@
 
 #include "IBuilder.hpp"
 
-#include "Light.hpp"
+#include "PointLight.hpp"
+#include "DirectionalLight.hpp"
+#include "AmbientLight.hpp"
 
 class PointLightBuilder : public IBuilder {
     public:
-        PointLightBuilder(): _light(rt::Point(), rt::Color(), 1) {
+        PointLightBuilder(): _light(rt::Point()) {
             reset();
         }
 
-        void reset() override { _light = {rt::Point(), rt::Color(), 1}; }
+        void reset() override { _light = rt::PointLight{rt::Point()}; }
 
-        // if (v.size() < 3) throw RayConfig::ParseError("sphere origin value is missing parameters");
-        void setOrigin(const std::vector<double> &v) override
-            { _light.origin = rt::Point{v[0], v[1], v[2]}; }
         void setColor(const std::vector<double> &v) override
-            { _light.color = rt::Color{v[0], v[1], v[2]}; }
-        void setBrightness(double &b)
-            { _light.brightness = b; }
+            { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0], v[1], v[2]}; }
+        void setOrigin(const std::vector<double> &v)
+            { CHECK_SIZE(v, 3) _light.origin = rt::Point{v[0], v[1], v[2]}; }
+        void setBrightness(const std::vector<double> &v)
+            { CHECK_SIZE(v, 1) _light.brightness = v.front(); }
+        rt::PointLight getLight()
+            { auto s = _light; reset(); return s; }
 
     private:
-        rt::LightSource _light;
+        rt::PointLight _light;
+};
+
+class DirectionalLightBuilder : public IBuilder {
+    public:
+        DirectionalLightBuilder(): _light(rt::Point()) {
+            reset();
+        }
+
+        void reset() override { _light = rt::DirectionalLight{rt::Point()}; }
+
+        void setColor(const std::vector<double> &v) override
+            { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0], v[1], v[2]}; }
+        void setDirection(const std::vector<double> &v)
+            { CHECK_SIZE(v, 3)  _light.direction = rt::Vector{v[0], v[1], v[2]}; }
+        void setBrightness(const std::vector<double> &v)
+            { CHECK_SIZE(v, 1) _light.brightness = v.front(); }
+        rt::DirectionalLight getLight()
+            { auto s = _light; reset(); return s; }
+
+    private:
+        rt::DirectionalLight _light;
+};
+
+class AmbiantLightBuilder : public IBuilder {
+    public:
+        AmbiantLightBuilder(): _light() {
+            reset();
+        }
+
+        void reset() override { _light = rt::AmbiantLight{}; }
+
+        void setColor(const std::vector<double> &v) override
+            { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0], v[1], v[2]}; }
+        void setBrightness(const std::vector<double> &v)
+            { CHECK_SIZE(v, 1) _light.brightness = v.front(); }
+
+    private:
+        rt::AmbiantLight _light;
 };
