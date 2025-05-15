@@ -57,9 +57,9 @@ bool RayConfig::getHittable(HittableVector &hittables, libconfig::Setting &objec
 bool RayConfig::getHittableList(HittableVector &hittables,
     const libconfig::Setting &parent, const std::string &type)
 {
-    if (!parent.exists(type) || !parent[type].isList())
+    if (!parent.exists(type) || !parent[type.c_str()].isList())
         return false;
-    auto &objects = parent[type];
+    auto &objects = parent[type.c_str()];
     for (int i = 0; i < objects.getLength(); i++)
         try {
             getHittable(hittables, objects[i], type);
@@ -109,9 +109,9 @@ bool RayConfig::getLightSource(LightVector &lights, libconfig::Setting &object, 
 
 bool RayConfig::getLightSourceList(LightVector &lights, const libconfig::Setting &parent, const std::string &type)
 {
-    if (!parent.exists(type) || !parent[type].isList())
+    if (!parent.exists(type) || !parent[type.c_str()].isList())
         return false;
-    auto &objects = parent[type];
+    auto &objects = parent[type.c_str()];
     for (int i = 0; i < objects.getLength(); i++)
         try {
             lights.push_back(std::make_unique<rt::DirectionalLight>(rt::DirectionalLight({0, 0, 0})));
