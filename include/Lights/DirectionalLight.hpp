@@ -18,7 +18,7 @@ namespace rt
             LightSource(), direction(direction) {}
         DirectionalLight(const Vector &direction, const float &brightness, const Color &color):
             LightSource(brightness, color), direction(direction) {}
-        ~DirectionalLight() {}
+        ~DirectionalLight() override {}
 
         Vector getVector(const Point &) const override { return this->direction; }
         Color getLightColor(const Scene &, const Point &,

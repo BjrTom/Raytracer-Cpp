@@ -50,7 +50,7 @@ namespace rt
     {
         Color lightColor;
         AmbiantLight ambiantLight(0.1, {255, 255, 255});
-        
+
         for (const std::unique_ptr<LightSource> &light: scene.lights) {
             lightColor += light->getLightColor(scene, hPoint, obj);
         }
@@ -116,13 +116,14 @@ int main(int argc, char **argv)
     RayConfig rconf(argv[1]);
     auto v = rconf.readPrimitives();
     auto l = rconf.readLights();
-    // auto c = rconf.readCamera();
+    auto c = rconf.readCamera();
 
-    rt::Screen rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
-    rt::Point origin(0, 0, 0);
-    rt::Camera cam(origin, rec);
+    // rt::Screen rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
+    // rt::Point origin(0, 0, 0);
+    // rt::Camera cam(origin, rec);
 
-    rt::Scene scene(v, l, cam);
+    rt::Scene scene(v, l, c);
+
     rt::print(scene);
     return 0;
 }

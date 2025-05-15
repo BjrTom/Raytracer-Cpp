@@ -9,6 +9,7 @@
 
 #include "IAObject3D.hpp"
 #include "LightSource.hpp"
+#include "AmbientLight.hpp"
 #include "Camera.hpp"
 #include "Hittable.hpp"
 
@@ -23,6 +24,7 @@ namespace rt {
 
             std::vector<std::unique_ptr<Hittable>> &objs;
             std::vector<std::unique_ptr<LightSource>> &lights;
+            rt::AmbiantLight ambiant;
             Camera &cam;
     };
 }
