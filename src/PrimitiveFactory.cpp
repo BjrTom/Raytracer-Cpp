@@ -27,7 +27,7 @@ std::unique_ptr<rt::Hittable> PrimitiveFactory::createSphere(const Values &map)
         _sphereB.setColor(map.at("color"));
     if (map.contains("rotation"))
         _sphereB.setRotation(map.at("rotation"));
-    return std::make_unique<rt::Sphere3D>(_sphereB.getSphere());
+    return std::make_unique<rt::Sphere>(_sphereB.getSphere());
 }
 
 std::unique_ptr<rt::Hittable> PrimitiveFactory::createPlane(const Values &map)
@@ -55,5 +55,5 @@ std::unique_ptr<rt::Hittable> PrimitiveFactory::createTriangle(const Values &map
         _triangleB.setColor(map.at("color"));
     if (map.contains("rotation"))
         _triangleB.setRotation(map.at("rotation"));
-    return std::make_unique<rt::Triangle3D>(_triangleB.getTriangle());
+    return std::make_unique<rt::Triangle>(_triangleB.getTriangle());
 }

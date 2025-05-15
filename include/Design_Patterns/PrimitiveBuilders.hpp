@@ -7,9 +7,9 @@
 
 #pragma once
 
-#include "Sphere3D.hpp"
+#include "Sphere.hpp"
 #include "Plane.hpp"
-#include "Triangle3D.hpp"
+#include "Triangle.hpp"
 #include "IBuilder.hpp"
 #include "Exceptions.hpp"
 
@@ -21,7 +21,7 @@ class SphereBuilder : virtual public IBuilder {
             reset();
         }
 
-        void reset() override { _sphere = rt::Sphere3D(); }
+        void reset() override { _sphere = rt::Sphere(); }
 
         void setOrigin(const std::vector<double> &v) override
             { CHECKSIZE(v, 3)  _sphere.origin = rt::Point{v[0], v[1], v[2]}; }
@@ -30,12 +30,12 @@ class SphereBuilder : virtual public IBuilder {
         void setRadius(const double &r)
             { _sphere.radius = r; }
         void setRotation(const std::vector<double> &v)
-            { CHECKSIZE(v, 3)  _sphere.rotate({v[0], v[1], v[2]}); }
-        rt::Sphere3D getSphere()
+            { CHECKSIZE(v, 3)  _sphere.rotate({v[0], v[1], v[2]}, v[4]); }
+        rt::Sphere getSphere()
             { auto s = _sphere; reset(); return s; }
 
     private:
-        rt::Sphere3D _sphere;
+        rt::Sphere _sphere;
 };
 
 class PlaneBuilder : virtual public IBuilder {
@@ -53,7 +53,7 @@ class PlaneBuilder : virtual public IBuilder {
         void setNormal(const std::vector<double> &v)
             { CHECKSIZE(v, 3) _plane.normal = rt::Point{v[0], v[1], v[2]}; }
         void setRotation(const std::vector<double> &v)
-            { CHECKSIZE(v, 3) _plane.rotate({v[0], v[1], v[2]}); }
+            { CHECKSIZE(v, 4) _plane.rotate({v[0], v[1], v[2]}, v[3]); }
         rt::Plane getPlane()
             { auto p = _plane; reset(); return p; }
 
@@ -67,7 +67,7 @@ class TriangleBuilder : virtual public IBuilder {
             reset();
         }
 
-        void reset() override { _triangle = rt::Triangle3D(); }
+        void reset() override { _triangle = rt::Triangle(); }
 
         void setOrigin(const std::vector<double> &v) override
             { CHECKSIZE(v, 3) _triangle.origin = rt::Point{v[0], v[1], v[2]}; }
@@ -80,10 +80,10 @@ class TriangleBuilder : virtual public IBuilder {
         void setThird(const std::vector<double> &v)
             { CHECKSIZE(v, 3) _triangle.c = rt::Point{v[0], v[1], v[2]}; }
         void setRotation(const std::vector<double> &v)
-            { CHECKSIZE(v, 3) _triangle.rotate({v[0], v[1], v[2]}); }
-        rt::Triangle3D getTriangle()
+            { CHECKSIZE(v, 4) _triangle.rotate({v[0], v[1], v[2]}, v[3]); }
+        rt::Triangle getTriangle()
             { auto p = _triangle; reset(); return p; }
 
     private:
-        rt::Triangle3D _triangle;
+        rt::Triangle _triangle;
 };

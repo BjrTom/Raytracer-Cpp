@@ -16,9 +16,6 @@ set(SRC
     src/Main.cpp
     src/PrimitiveFactory.cpp
     src/RayConfig.cpp
-    src/Sphere3D.cpp
-    src/IAObject.cpp
-    src/Plane.cpp
 )
 
 add_compile_options(-Wall -Wextra -Werror)

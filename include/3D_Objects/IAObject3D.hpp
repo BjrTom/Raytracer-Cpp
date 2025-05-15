@@ -13,14 +13,14 @@
 
 namespace rt
 {
-    class Ray3D;
+    class Ray;
 
     class IObject3D {
     public:
         virtual ~IObject3D() = default;
         virtual void translate(const Vector &translation) = 0;
         virtual void transform(const Vector &transformation) = 0;
-        virtual void rotate(const Vector &rotation) = 0;
+        virtual void rotate(const Vector &axis, double angle) = 0;
     };
 
     class AObject3D: virtual public IObject3D {
@@ -37,5 +37,6 @@ namespace rt
 
         Point origin;
         Color color;
+
     };
 }

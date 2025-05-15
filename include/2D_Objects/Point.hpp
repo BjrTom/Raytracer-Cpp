@@ -10,6 +10,7 @@
 #include <cmath>
 
 #include "IAObject.hpp"
+#include "Vector.hpp"
 
 namespace rt
 {
@@ -25,6 +26,9 @@ namespace rt
 
         bool isZero() const
         { return (this->x == 0 and this->y == 0 and this->z == 0); }
+
+        Point rotate(const Point &center, const Vector &axis, double angle) 
+        { return center + Vector(*this - center).rotate(axis, angle); };
 
         OP(+, Point, AObject) { return Point(this->x + var.x, this->y + var.y, this->z + var.z); }
         OP(-, Point, AObject) { return Point(this->x - var.x, this->y - var.y, this->z - var.z); }
