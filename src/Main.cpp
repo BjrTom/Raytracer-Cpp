@@ -24,6 +24,7 @@
 #include "Scene.hpp"
 #include "RayConfig.hpp"
 #include "Hittable.hpp"
+#include "ObjReader.hpp"
 
 #define ERROR_MARGIN 0.1
 
@@ -135,8 +136,38 @@ int main(int argc, char **argv)
     rt::Point c(0, 50, 100);
     rt::Color color(255, 0, 0);
 
-    std::unique_ptr<rt::Hittable> triangle = std::make_unique<rt::Triangle3D>(a, b, c, color);
-    objs.push_back(std::move(triangle));
+    // std::unique_ptr<rt::Hittable> triangle1 = std::make_unique<rt::Triangle3D>(rt::Point{0, 0, 0}, rt::Point{0, 0, 10}, rt::Point{5, 0, 5}, color);
+    // std::unique_ptr<rt::Hittable> triangle2 = std::make_unique<rt::Triangle3D>(rt::Point{0, 0, 0}, rt::Point{10, 0, 10}, rt::Point{10, 0, 0}, color);
+    // std::unique_ptr<rt::Hittable> triangle3 = std::make_unique<rt::Triangle3D>(rt::Point{0, 0, 0}, rt::Point{0, 0, 10}, rt::Point{10, 0, 10}, color);
+    // std::unique_ptr<rt::Hittable> triangle4 = std::make_unique<rt::Triangle3D>(rt::Point{0, 0, 0}, rt::Point{100, 0, 0}, rt::Point{5, 10, 5}, color);
+    // std::unique_ptr<rt::Hittable> triangle5 = std::make_unique<rt::Triangle3D>(rt::Point{10, 0, 0}, rt::Point{10, 0, 10}, rt::Point{5, 10, 5}, color);
+    // std::unique_ptr<rt::Hittable> triangle6 = std::make_unique<rt::Triangle3D>(rt::Point{0, 0, 10}, rt::Point{10, 0, 10}, rt::Point{5, 10, 5}, color);
+
+    // objs.push_back(std::move(triangle1));
+    // objs.push_back(std::move(triangle2));
+    // objs.push_back(std::move(triangle3));
+    // objs.push_back(std::move(triangle4));
+    // objs.push_back(std::move(triangle5));
+    // objs.push_back(std::move(triangle6));
+
+
+
+    objl::Loader loader;
+
+    loader.ReadFile("../teapot.obj");
+	for (objl::Mesh mesh : loader.getMeshes()) {
+		    for (objl::Vertex temp1 : mesh.vertices) {
+        rt::Point p1(temp1.p1.x, temp1.p1.y, temp1.p1.z);
+        rt::Point p2(temp1.p2.x, temp1.p2.y, temp1.p2.z);
+        rt::Point p3(temp1.p3.x, temp1.p3.y, temp1.p3.z);
+        std::unique_ptr<rt::Hittable> triangle = std::make_unique<rt::Triangle3D>(p1, p2, p3, color);
+        objs.push_back(std::move(triangle));
+        	std::cerr << "Point 1:" << temp1.p1.x << " " << temp1.p1.y << " " << temp1.p1.z << "\n";
+        	std::cerr << "Point 2:" << temp1.p2.x << " " << temp1.p2.y << " " << temp1.p2.z << "\n";
+        	std::cerr << "Point 3:" << temp1.p3.x << " " << temp1.p3.y << " " << temp1.p3.z << "\n";
+        	std::cerr << "----------------\n" << std::endl;
+        }
+	}
 
     try {
         rconf.readSpheres(objs);
