@@ -27,11 +27,11 @@ namespace rt
             double b = ray.direction.dot(N) * -2;
             double c = N.dot(N) - (this->radius * this->radius);
 
-            double delta = std::pow(b, 2) * 4 * a * c;
+            double delta = std::pow(b, 2) - 4 * a * c;
 
             if (delta >= 0) {
                 double k = (-b + (racine == 1 ? std::sqrt(delta) : -std::sqrt(delta))) / (2 * a);
-                hPoint = (Point)(ray.origin + (ray.direction * k));
+                hPoint = ray.origin + (ray.direction * k);
                 return true;
             }
             return false;

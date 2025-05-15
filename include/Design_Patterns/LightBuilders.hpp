@@ -22,7 +22,7 @@ class PointLightBuilder : public IBuilder {
         void reset() override { _light = rt::PointLight{rt::Point()}; }
 
         void setColor(const std::vector<double> &v) override
-            { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0], v[1], v[2]}; }
+            { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0] / 255.0, v[1] / 255.0, v[2] / 255.0}; }
         void setOrigin(const std::vector<double> &v)
             { CHECK_SIZE(v, 3) _light.origin = rt::Point{v[0], v[1], v[2]}; }
         void setBrightness(const std::vector<double> &v)
@@ -43,7 +43,7 @@ class DirectionalLightBuilder : public IBuilder {
         void reset() override { _light = rt::DirectionalLight{rt::Point()}; }
 
         void setColor(const std::vector<double> &v) override
-            { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0], v[1], v[2]}; }
+            { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0] / 255.0, v[1] / 255.0, v[2] / 255.0}; }
         void setDirection(const std::vector<double> &v)
             { CHECK_SIZE(v, 3)  _light.direction = rt::Vector{v[0], v[1], v[2]}; }
         void setBrightness(const std::vector<double> &v)

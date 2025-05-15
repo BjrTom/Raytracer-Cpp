@@ -24,7 +24,7 @@ class SphereBuilder : virtual public IBuilder {
         void setOrigin(const std::vector<double> &v)
             { CHECK_SIZE(v, 3)  _sphere.origin = rt::Point{v[0], v[1], v[2]}; }
         void setColor(const std::vector<double> &v) override
-            { CHECK_SIZE(v, 3)  _sphere.color = rt::Color{v[0], v[1], v[2]}; }
+            { CHECK_SIZE(v, 3)  _sphere.color = rt::Color{v[0] / 255.0, v[1] / 255.0, v[2] / 255.0}; }
         void setRadius(const std::vector<double> &v)
             { CHECK_SIZE(v, 1) _sphere.radius = v.front(); }
         void setRotation(const std::vector<double> &v)
@@ -47,7 +47,7 @@ class PlaneBuilder : virtual public IBuilder {
         void setOrigin(const std::vector<double> &v)
             { CHECK_SIZE(v, 3) _plane.origin = rt::Point{v[0], v[1], v[2]}; }
         void setColor(const std::vector<double> &v) override
-            { CHECK_SIZE(v, 3) _plane.color = rt::Color{v[0], v[1], v[2]}; }
+            { CHECK_SIZE(v, 3) _plane.color = rt::Color{v[0] / 255.0, v[1] / 255.0, v[2] / 255.0}; }
         void setNormal(const std::vector<double> &v)
             { CHECK_SIZE(v, 3) _plane.normal = rt::Point{v[0], v[1], v[2]}; }
         void setRotation(const std::vector<double> &v)
@@ -70,7 +70,7 @@ class TriangleBuilder : virtual public IBuilder {
         void setOrigin(const std::vector<double> &v)
             { CHECK_SIZE(v, 3) _triangle.origin = rt::Point{v[0], v[1], v[2]}; }
         void setColor(const std::vector<double> &v) override
-            { CHECK_SIZE(v, 3) _triangle.color = rt::Color{v[0], v[1], v[2]}; }
+            { CHECK_SIZE(v, 3) _triangle.color = rt::Color{v[0] / 255.0, v[1] / 255.0, v[2] / 255.0}; }
         void setFirst(const std::vector<double> &v)
             { CHECK_SIZE(v, 3) _triangle.a = rt::Point{v[0], v[1], v[2]}; }
         void setSecond(const std::vector<double> &v)

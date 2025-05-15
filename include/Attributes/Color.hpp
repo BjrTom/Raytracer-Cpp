@@ -15,7 +15,7 @@ namespace rt {
     class Color {
         public:
             Color(const double &r, const double &g, const double &b, const double &a = 255):
-                r(r/255.0), g(g/255.0), b(b/255.0), a(a/255.0) { clamp(); }
+                r(r), g(g), b(b), a(a) { this->clamp(); }
 
             Color(): r(0), g(0), b(0), a(1) {}
 
@@ -38,32 +38,32 @@ namespace rt {
                 }
             }
 
-            OP(+, Color, float) { return Color(r + var, g + var, b + var, a); }
-            OPEQ(+=, Color, float) { r += var; g += var; b += var; return *this; }
-            OP(-, Color, float) { return Color(r - var, g - var, b - var, a); }
-            OPEQ(-=, Color, float) { r -= var; g -= var; b -= var; return *this; }
-            OP(*, Color, float) { return Color(r * var, g * var, b * var, a); }
-            OPEQ(*=, Color, float) { r *= var; g *= var; b *= var; return *this; }
-            OP(/, Color, float) { return Color(r / var, g / var, b / var, a); }
-            OPEQ(/=, Color, float) { r /= var; g /= var; b /= var; return *this; }
+            OP(+, Color, double) { return Color(r + var, g + var, b + var, a); }
+            OPEQ(+=, Color, double) { r += var; g += var; b += var; return *this; }
+            OP(-, Color, double) { return Color(r - var, g - var, b - var, a); }
+            OPEQ(-=, Color, double) { r -= var; g -= var; b -= var; return *this; }
+            OP(*, Color, double) { return Color(r * var, g * var, b * var, a); }
+            OPEQ(*=, Color, double) { r *= var; g *= var; b *= var; return *this; }
+            OP(/, Color, double) { return Color(r / var, g / var, b / var, a); }
+            OPEQ(/=, Color, double) { r /= var; g /= var; b /= var; return *this; }
 
             OP(*, Color, Color)
-            { return Color( (r * var.r) / 255.0, (g * var.g) / 255.0, (b * var.b) / 255.0, a); }
+            { return Color( (r * var.r), (g * var.g), (b * var.b), a); }
             OP(+, Color, Color)
-            { return Color( (r + var.r) / 255.0, (g + var.g) / 255.0, (b + var.b) / 255.0, a); }
+            { return Color( (r + var.r), (g + var.g), (b + var.b), a); }
             OP(/, Color, Color)
-            { return Color( (r / var.r) / 255.0, (g / var.g) / 255.0, (b / var.b) / 255.0, a); }
+            { return Color( (r / var.r), (g / var.g), (b / var.b), a); }
             OP(-, Color, Color)
-            { return Color( (r - var.r) / 255.0, (g - var.g) / 255.0, (b - var.b) / 255.0, a); }
+            { return Color( (r - var.r), (g - var.g), (b - var.b), a); }
 
             OPEQ(+=, Color, Color)
-            { r = (r + var.r) / 255.0; g = (g + var.g) / 255.0; b = (b + var.b) / 255.0; return *this; }
+            { r = (r + var.r); g = (g + var.g); b = (b + var.b); return *this; }
             OPEQ(*=, Color, Color)
-            { r = (r * var.r) / 255.0; g = (g * var.g) / 255.0; b = (b * var.b) / 255.0; return *this; }
+            { r = (r * var.r); g = (g * var.g); b = (b * var.b); return *this; }
             OPEQ(-=, Color, Color)
-            { r = (r - var.r) / 255.0; g = (g - var.g) / 255.0; b = (b - var.b) / 255.0; return *this; }
+            { r = (r - var.r); g = (g - var.g); b = (b - var.b); return *this; }
             OPEQ(/=, Color, Color)
-            { r = (r / var.r) / 255.0; g = (g / var.g) / 255.0; b = (b / var.b) / 255.0; return *this; }
+            { r = (r / var.r); g = (g / var.g); b = (b / var.b); return *this; }
 
             bool operator==(const Color &value) const {
                 return r == value.r && g == value.g && b == value.b;

@@ -17,6 +17,7 @@ namespace rt
         Ray(const Point &origin, const Vector &direction):
             origin(origin), direction(direction) {}
 
-        Vector origin, direction;
+        Point origin;
+        Vector direction;
     };
 }

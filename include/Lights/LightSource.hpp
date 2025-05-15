@@ -13,7 +13,7 @@
 
 #include <memory>
 
-#define ERROR_MARGIN 1.0e-7
+#define ERROR_MARGIN 1.0e-2
 #define IS_CLOSE(hit, light) std::abs(hit.x - light.x) < ERROR_MARGIN \
                         && std::abs(hit.y - light.y) < ERROR_MARGIN \
                         && std::abs(hit.z - light.z) < ERROR_MARGIN

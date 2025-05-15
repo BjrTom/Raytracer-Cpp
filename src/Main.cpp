@@ -15,36 +15,12 @@
 #include <Scene.hpp>
 
 #include "RayConfig.hpp"
-
 #include "PrimitiveFactory.hpp"
 
-#define ERROR_MARGIN 1.0e-7
-#define IS_CLOSE(hit, light) std::abs(hit.x - light.x) < ERROR_MARGIN \
-                        && std::abs(hit.y - light.y) < ERROR_MARGIN \
-                        && std::abs(hit.z - light.z) < ERROR_MARGIN
 #define BIGGEST(v1, v2) v1 > v2 ? v1 : v2
 
 namespace rt
 {
-
-    bool isBlocked(const Scene &scene, const Ray &shadowRay,
-        const std::unique_ptr<rt::Hittable> &obj, std::unique_ptr<PointLight> &light)
-    {
-        for (auto &otherObj: scene.objs) {
-            if (otherObj->color == obj->color
-                && otherObj->origin == obj->origin) {
-                continue;
-            }
-            Point blockPoint;
-            if (otherObj->hits(shadowRay, blockPoint, 2)
-                && Vector(blockPoint - light->origin).length() < shadowRay.direction.length()
-                && IS_CLOSE(shadowRay.direction.normalize(), Vector(blockPoint - light->origin).normalize())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     void setColorBrightness(Color &color, const Point &hPoint,
         const Scene &scene, const std::unique_ptr<rt::Hittable> &obj)
     {
@@ -79,6 +55,7 @@ namespace rt
                 Color color;
                 for (size_t i = 0; i < scene.objs.size(); ++i) {
                     Point hPoint;
+                    
                     if (scene.objs[i]->hits(camRay, hPoint, 2)
                     && IS_CLOSE(camRay.direction.normalize(), Vector(hPoint - scene.cam.origin).normalize())) {
                         if (vecLenght == 0 || Vector(hPoint - scene.cam.origin).length() < vecLenght) {

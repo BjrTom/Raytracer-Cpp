@@ -114,8 +114,8 @@ bool RayConfig::getLightSourceList(LightVector &lights, const libconfig::Setting
     auto &objects = parent[type.c_str()];
     for (int i = 0; i < objects.getLength(); i++)
         try {
-            lights.push_back(std::make_unique<rt::DirectionalLight>(rt::DirectionalLight({0, 0, 0})));
-            // getLightSource(lights, objects[i], type);
+            // lights.push_back(std::make_unique<rt::DirectionalLight>(rt::DirectionalLight({0, 0, 0})));
+            getLightSource(lights, objects[i], type);
         } catch (ParseError &e) {
             throw ParseError("at line " + std::to_string(objects[i].getSourceLine()) + ": " + e.what());
         }

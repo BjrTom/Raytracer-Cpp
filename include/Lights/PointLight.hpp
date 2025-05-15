@@ -43,9 +43,11 @@ namespace rt
                     normal *= -1;
                 incidence = std::abs(obj->getNormal(hPoint).getIncidence(shadowVec) - 90);
                 brightness = this->brightness * (incidence / 90);
+                rayColor = this->color;
             }
             return rayColor * brightness;
         }
         Point origin;
     };
 }
+
