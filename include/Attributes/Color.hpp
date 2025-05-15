@@ -5,50 +5,72 @@
 ** Color
 */
 
-#ifndef COLOR_HPP_
-#define COLOR_HPP_
+#pragma once
+
+#include "IAObject.hpp"
+#include <iostream>
 
 namespace rt {
     class Color {
         public:
-            Color(const double &r, const double &g, const double &b, const double &a = 255)
-                : r(r), g(g), b(b), a(a) {}
-            Color()
-                : r(255), g(255), b(255), a(255) {} // White
-                // : r(119), g(158), b(219), a(255) {} // Light Blue | //! TO FIX
+            Color(const double &r, const double &g, const double &b, const double &a = 255):
+                r(r), g(g), b(b), a(a) {}
 
+            Color():
+                r(0), g(0), b(0), a(255) {}
 
-        double r, g, b, a;
+            double r, g, b, a;
 
-        double operator[](int value) {
-            switch (value) {
-            case 0: return r;
-            case 1: return g;
-            case 2: return b;
-            case 3: return a;
-            default: return -1;
-        }}
+            void clamp(double minVal = 0.0, double maxVal = 1.0) {
+                this->r = std::max(minVal, std::min(this->r, maxVal));
+                this->g = std::max(minVal, std::min(this->g, maxVal));
+                this->b = std::max(minVal, std::min(this->b, maxVal));
+                this->a = std::max(minVal, std::min(this->a, maxVal));
+            }
 
-        Color operator*(float value) {
-            return Color(r * value, g * value, b * value);
-        }
+            double operator[](int value) {
+                switch (value) {
+                    case 0: return this->r;
+                    case 1: return this->g;
+                    case 2: return this->b;
+                    case 3: return this->a;
+                    default: return -1;
+                }
+            }
 
-        Color &operator*=(float value) {
-            r *= value;
-            g *= value;
-            b *= value;
-            return *this;
-        }
+            OP(+, Color, float) { return Color(r + var, g + var, b + var, a); }
+            OPEQ(+=, Color, float) { r += var; g += var; b += var; return *this; }
+            OP(-, Color, float) { return Color(r - var, g - var, b - var, a); }
+            OPEQ(-=, Color, float) { r -= var; g -= var; b -= var; return *this; }
+            OP(*, Color, float) { return Color(r * var, g * var, b * var, a); }
+            OPEQ(*=, Color, float) { r *= var; g *= var; b *= var; return *this; }
+            OP(/, Color, float) { return Color(r / var, g / var, b / var, a); }
+            OPEQ(/=, Color, float) { r /= var; g /= var; b /= var; return *this; }
 
-        bool operator==(const Color &value) const {
-            return (this->r == value.r && this->g == value.g && this->b == value.b);
-        }
+            OP(*, Color, Color)
+            { return Color( (r * var.r) / 255.0, (g * var.g) / 255.0, (b * var.b) / 255.0, a); }
+            OP(+, Color, Color)
+            { return Color( (r + var.r) / 255.0, (g + var.g) / 255.0, (b + var.b) / 255.0, a); }
+            OP(/, Color, Color)
+            { return Color( (r / var.r) / 255.0, (g / var.g) / 255.0, (b / var.b) / 255.0, a); }
+            OP(-, Color, Color)
+            { return Color( (r - var.r) / 255.0, (g - var.g) / 255.0, (b - var.b) / 255.0, a); }
 
-        friend std::ostream &operator<<(std::ostream &stream, const rt::Color &color) {
-            return stream << color.r << " " << color.g << " " << color.b;
-        }
+            OPEQ(+=, Color, Color)
+            { r = (r + var.r) / 255.0; g = (g + var.g) / 255.0; b = (b + var.b) / 255.0; return *this; }
+            OPEQ(*=, Color, Color)
+            { r = (r * var.r) / 255.0; g = (g * var.g) / 255.0; b = (b * var.b) / 255.0; return *this; }
+            OPEQ(-=, Color, Color)
+            { r = (r - var.r) / 255.0; g = (g - var.g) / 255.0; b = (b - var.b) / 255.0; return *this; }
+            OPEQ(/=, Color, Color)
+            { r = (r / var.r) / 255.0; g = (g / var.g) / 255.0; b = (b / var.b) / 255.0; return *this; }
+
+            bool operator==(const Color &value) const {
+                return r == value.r && g == value.g && b == value.b;
+            }
+
+            friend std::ostream &operator<<(std::ostream &stream, const rt::Color &color) {
+                return stream << color.r << " " << color.g << " " << color.b;
+            }
     };
 }
-
-
-#endif /* !COLOR_HPP_ */
