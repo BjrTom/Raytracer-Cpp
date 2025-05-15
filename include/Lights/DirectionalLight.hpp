@@ -18,6 +18,11 @@ namespace rt
             LightSource(), direction(direction) {}
         DirectionalLight(const Vector &direction, const float &brightness, const Color &color):
             LightSource(brightness, color), direction(direction) {}
+        ~DirectionalLight() {}
+
+        Vector getVector(const Point &) const override { return this->direction; }
+        Color getLightColor(const Scene &, const Point &,
+            const std::unique_ptr<rt::Hittable> &) const override { return Color(); } //TODO
 
         Vector direction;
     };

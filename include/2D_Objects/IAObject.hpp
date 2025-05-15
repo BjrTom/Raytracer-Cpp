@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <ostream>
+
 #define OP(sign, ret, type) ret operator sign(const type &var) const
 #define OPEQ(sign, ret, type) ret &operator sign(const type &var)
 

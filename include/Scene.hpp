@@ -5,6 +5,8 @@
 ** Scene
 */
 
+#pragma once
+
 #include "IAObject3D.hpp"
 #include "LightSource.hpp"
 #include "Camera.hpp"
@@ -14,7 +16,6 @@
 #include <memory>
 
 namespace rt {
-
     class Scene {
         public:
             Scene(std::vector<std::unique_ptr<Hittable>> &objs, std::vector<std::unique_ptr<LightSource>> &lights, Camera &cam)

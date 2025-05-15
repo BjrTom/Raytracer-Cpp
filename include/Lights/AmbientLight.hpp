@@ -7,14 +7,17 @@
 
 #pragma once
 
-#include "LightSource.hpp"
+#include "Color.hpp"
 
 namespace rt
 {
-    class AmbiantLight: virtual public LightSource {
+    class AmbiantLight {
     public:
-        AmbiantLight(): LightSource() {}
+        AmbiantLight(): brightness(0.1), color({255, 255, 255}) {}
         AmbiantLight(const float &brightness, const Color &color):
-            LightSource(brightness, color) {}
+            brightness(brightness), color(color) {}
+
+        double brightness;
+        Color color;
     };
 }

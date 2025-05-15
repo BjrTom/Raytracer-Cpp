@@ -9,6 +9,7 @@
 
 #include "IAObject.hpp"
 #include <iostream>
+#include <ostream>
 
 namespace rt {
     class Color {
@@ -16,7 +17,7 @@ namespace rt {
             Color(const double &r, const double &g, const double &b, const double &a = 255):
                 r(r/255.0), g(g/255.0), b(b/255.0), a(a/255.0) { clamp(); }
 
-            Color(): r(1), g(1), b(1), a(1) {}
+            Color(): r(0), g(0), b(0), a(1) {}
 
             double r, g, b, a;
 
@@ -69,7 +70,7 @@ namespace rt {
             }
 
             friend std::ostream &operator<<(std::ostream &stream, const rt::Color &color) {
-                return stream << color.r << " " << color.g << " " << color.b;
+                return stream << (int)(color.r * 255) << " " << (int)(color.g * 255) << " " << (int)(color.b * 255);
             }
     };
 }
