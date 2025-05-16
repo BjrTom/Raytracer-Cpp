@@ -30,8 +30,6 @@ namespace rt
             origin(origin), color(color) {}
         ~AObject3D() override {}
 
-        // Point center;
-
     public:
         void translate(const Vector &var) override { this->origin += var; }
 

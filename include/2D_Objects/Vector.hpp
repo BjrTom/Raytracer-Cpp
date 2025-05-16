@@ -34,6 +34,9 @@ namespace rt
         double dot(Vector const &var) const
         { return (this->x * var.x) + (this->y * var.y) + (this->z * var.z); }
 
+        Vector projectionOn(Vector const &v) const
+        { return v * (this->dot(v) / v.lengthSquared()); }
+
         Vector normalize() const
         { return *this / this->length(); }
 
