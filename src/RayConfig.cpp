@@ -80,6 +80,8 @@ HittableVector RayConfig::readPrimitives()
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "spheres");
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "planes");
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "triangles");
+    getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "cylinders");
+    getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "cones");
     return hittables;
 }
 
