@@ -27,8 +27,8 @@ namespace rt
                 this->origin = camOrigin + screenDir;
             }
 
-            __device__ Point pointAt(double u, double v, double resX, double resY) const
-            { return this->origin + ((this->width * u) / resX) + ((this->height * v) / resY); }
+            __device__ __host__ Vector pointAt(double u, double v) const
+            { return this->origin + ((this->width * u) / width.length()) + ((this->height * v) / height.length()); }
 
         Vector width;
         Vector height;

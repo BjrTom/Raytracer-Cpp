@@ -59,36 +59,44 @@ T *CudAlloc(std::vector<std::unique_ptr<T>> &vec)
     return cudaVec;
 }
 
-rt::scene *cudAllocScene(rt::Camera *cudaCam,
+rt::scene *cudAllocScene(
     std::vector<std::unique_ptr<rt::Sphere>> &spheres,
     std::vector<std::unique_ptr<rt::Plane>> &planes,
     std::vector<std::unique_ptr<rt::Triangle>> &triangles,
-    std::vector<std::unique_ptr<rt::LightSource>> &lights)
-{
+    std::vector<std::unique_ptr<rt::Cylinder>> &cylinders,
+    std::vector<std::unique_ptr<rt::Cone>> &cones,
+    std::vector<std::unique_ptr<rt::LightSource>> &lights,
+    rt::Camera &cudaCam, size_t &cudaStart
+){
     rt::Sphere *cudaSpheres(CudAlloc(spheres));
     rt::Plane *cudaPlanes(CudAlloc(planes));
     rt::Triangle *cudaTriangles(CudAlloc(triangles));
+    rt::Cylinder *cudaCylinders(CudAlloc(cylinders));
+    rt::Cone *cudaCones(CudAlloc(cones));
     rt::LightSource *cudaLights(CudAlloc(lights));
-    // rt::Camera *cudaCam(nullptr);
     rt::scene *cudaScene(nullptr);
-    rt::scene scene(cudaSpheres, cudaPlanes, cudaTriangles, cudaLights, *cudaCam,
-        spheres.size(), planes.size(), triangles.size(), lights.size());
-
-    cudaMalloc(&cudaScene, sizeof(scene));
-    cudaMemcpy(cudaScene, &scene, sizeof(scene), cudaMemcpyHostToDevice);
+    rt::scene scene(
+        cudaSpheres, cudaPlanes, cudaTriangles,
+        cudaCylinders, cudaCones, cudaLights,
+        cudaCam, cudaStart,
+        spheres.size(), planes.size(), triangles.size(),
+        cylinders.size(), cones.size(), lights.size()
+    );
+    cudaMalloc(&cudaScene, sizeof(rt::scene));
+    cudaMemcpy(cudaScene, &scene, sizeof(rt::scene), cudaMemcpyHostToDevice);
     return cudaScene;
 }
 
-void splitlines(const rt::Camera &cam, const rt::scene &cudaScene, rt::Camera *cudaCam,
-    size_t *cudaStart, uint8_t *cudaPixels, u_int8_t *pixels, size_t start = 0)
+void splitlines(const rt::Camera &cam, const rt::scene &cudaScene, rt::Camera &cudaCam,
+    size_t &cudaStart, uint8_t *cudaPixels, u_int8_t *pixels, size_t start = 0)
 {
     size_t newHeight(std::min(READ_SIZE / cam.screen.width.length(), cam.screen.height.length() - start));
     size_t height(std::min(newHeight, size_t(512)));
     size_t size(height * cam.screen.width.length());
 
-    cudaMemcpy(cudaCam, &cam, sizeof(cam), cudaMemcpyHostToDevice);
-    cudaMemcpy(cudaStart, &start, sizeof(start), cudaMemcpyHostToDevice);
-    rt::PixelCompute<<<cam.screen.width.length(), height>>>(cudaScene, cudaPixels, *cudaStart);
+    cudaMemcpy(&cudaCam, &cam, sizeof(rt::Camera), cudaMemcpyHostToDevice);
+    cudaMemcpy(&cudaStart, &start, sizeof(size_t), cudaMemcpyHostToDevice);
+    rt::PixelCompute<<<cam.screen.width.length(), height>>>(cudaScene, cudaPixels, cudaStart);
     cudaMemcpy(pixels + sizeof(uint32_t) * size_t(start * cam.screen.width.length()),
         cudaPixels, sizeof(uint32_t) * size, cudaMemcpyDeviceToHost);
 
@@ -101,9 +109,10 @@ void displayThread(std::atomic<bool> &end, rt::Camera &cam, uint8_t *pixels, Arg
 {
     SFMLModule window(args...);
 
-    while (not window.pollEvents(cam))
+    while (window.isOpen()) {
         window.display(pixels);
-
+        window.pollEvents(cam);
+    }
     end.store(true);
 }
 
@@ -115,25 +124,20 @@ int main(int argc, char *const *argv)
     std::vector<std::unique_ptr<rt::Sphere>> spheres;
     std::vector<std::unique_ptr<rt::Plane>> planes;
     std::vector<std::unique_ptr<rt::Triangle>> triangles;
+    std::vector<std::unique_ptr<rt::Cylinder>> cylinders;
+    std::vector<std::unique_ptr<rt::Cone>> cones;
     std::vector<std::unique_ptr<rt::LightSource>> lights;
-    rt::Camera *cudaCam(nullptr);
-    uint8_t *cudaPixels(nullptr);
     size_t *cudaStart(nullptr);
+    uint8_t *cudaPixels(nullptr);
+    rt::Camera *cudaCam(nullptr);
     rt::Camera cam(checkShapes(rconf, spheres, planes, lights));
 
-    rt::Point a(-50, -50, 100);
-    rt::Point b(50, -50, 100);
-    rt::Point c(0, 50, 100);
-    rt::Color color(255, 0, 0);
-    std::unique_ptr<rt::Triangle> triangle(std::make_unique<rt::Triangle>(a, b, c, color));
-    triangles.push_back(std::move(triangle));
-
-    cudaMalloc(&cudaCam, sizeof(cam));
+    cudaMalloc(&cudaCam, sizeof(rt::Camera));
     cudaMalloc(&cudaStart, sizeof(size_t));
     cudaMalloc(&cudaPixels, sizeof(uint32_t) * READ_SIZE);
-    rt::scene *cudaScene(cudAllocScene(cudaCam, spheres, planes, triangles, lights));
-    uint8_t *pixels((u_int8_t *)calloc(cam.screen.width.length() * cam.screen.height.length(), sizeof(u_int32_t)));
 
+    rt::scene *cudaScene(cudAllocScene(spheres, planes, triangles, cylinders, cones, lights, *cudaCam, *cudaStart));
+    uint8_t *pixels((u_int8_t *)calloc(cam.screen.width.length() * cam.screen.height.length(), sizeof(u_int32_t)));
     std::atomic<bool> end(false);
     std::jthread display(
         displayThread<std::string, size_t, size_t>,
@@ -142,7 +146,7 @@ int main(int argc, char *const *argv)
     );
 
     while (not end.load())
-        splitlines(cam, *cudaScene, cudaCam, cudaStart, cudaPixels, pixels);
+        splitlines(cam, *cudaScene, *cudaCam, *cudaStart, cudaPixels, pixels);
     free(pixels);
     return 0;
 }

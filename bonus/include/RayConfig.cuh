@@ -18,6 +18,8 @@
 #include "Sphere.cuh"
 #include "Triangle.cuh"
 #include "Plane.cuh"
+#include "Cylinder.cuh"
+#include "Cone.cuh"
 
 
 class RayConfig {

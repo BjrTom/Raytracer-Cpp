@@ -16,6 +16,7 @@ namespace rt
         __device__ Ray(const Point &origin, const Vector &direction):
             origin(origin), direction(direction) {}
 
-        Point origin, direction;
+        Point origin;
+        Vector direction;
     };
 }

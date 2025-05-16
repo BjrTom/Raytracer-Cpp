@@ -23,7 +23,7 @@ namespace rt
         Color color;
     public:
         void translate(const Vector &var) { this->origin += var; }
-        __device__ Point getOrigin() const { return this->origin; }
-        __device__ Color getColor() const { return this->color; }
+        __device__ __host__ Point getOrigin() const { return this->origin; }
+        __device__ __host__ Color getColor() const { return this->color; }
     };
 }

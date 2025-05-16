@@ -7,24 +7,24 @@
 
 #pragma once
 
-#include "Color.cuh"
-#include "Light.cuh"
-#include "Camera.cuh"
-#include "Sphere.cuh"
-#include "Triangle.cuh"
-#include "Plane.cuh"
+#include "RayConfig.cuh"
 
 namespace rt
 {
     typedef struct {
-        const Sphere *spheres;
-        const Plane *planes;
-        const Triangle *triangles;
-        const LightSource *lights;
-        const Camera &cam;
+        Sphere *spheres;
+        Plane *planes;
+        Triangle *triangles;
+        Cylinder *cylinders;
+        Cone *cones;
+        LightSource *lights;
+        Camera &cam;
+        size_t &start;
         size_t sphereSize;
         size_t planeSize;
         size_t triangleSize;
+        size_t cylinderSize;
+        size_t coneSize;
         size_t lightSize;
     } scene;
 
