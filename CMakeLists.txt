@@ -15,6 +15,7 @@ include_directories(
 
 set(SRC
     src/Main.cpp
+    src/RayTracer.cpp
     src/PrimitiveFactory.cpp
     src/LightFactory.cpp
     src/RayConfig.cpp
