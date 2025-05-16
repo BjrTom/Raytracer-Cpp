@@ -60,8 +60,10 @@ namespace objl {
 			for (size_t i = 0; i < this->files.size();) {
 				for (; i < this->files.size() && (!this->files.at(i).starts_with('o') &&
 					!this->files.at(i).starts_with('v')); i++) {}
-				if (!this->handleMesh(i))
+				if (!this->handleMesh(i)) {
+					std::cerr << "Error on line: " << i << std::endl;
 					return {};
+				}
 			}
 			return getObjs(origin, color, size);
 		}
@@ -148,7 +150,7 @@ namespace objl {
 			stream.close();
 		}
 
-		std::unique_ptr<rt::Hittable> createTris(const Vertex &ver, const rt::Vector &origin, const rt::Color &color, double size) {
+		std::unique_ptr<rt::Hittable> createTris(const Vertex &ver, const rt::Vector &origin, const rt::Color &color, double) {
 			rt::Point p1(ver.p1.x, ver.p1.y, ver.p1.z);
 			rt::Point p2(ver.p2.x, ver.p2.y, ver.p2.z);
 			rt::Point p3(ver.p3.x, ver.p3.y, ver.p3.z);
@@ -158,7 +160,7 @@ namespace objl {
 			return triangle;
 		}
 
-		std::unique_ptr<rt::Hittable> createQuads(const Vertex &ver, const rt::Vector &origin, const rt::Color &color ,double size) {
+		std::unique_ptr<rt::Hittable> createQuads(const Vertex &ver, const rt::Vector &origin, const rt::Color &color ,double) {
 			rt::Point p1(ver.p1.x, ver.p1.y, ver.p1.z);
 			rt::Point p2(ver.p2.x, ver.p2.y, ver.p2.z);
 			rt::Point p3(ver.p3.x, ver.p3.y, ver.p3.z);
@@ -166,10 +168,10 @@ namespace objl {
 			rt::Vector s1 = p2 - p1;
 			rt::Vector s2 = p4 - p1;
 
-			s1 *= size;
-			s2 *= size;
+			// s1 *= size;
+			// s2 *= size;
 
-			std::unique_ptr<rt::Rectangle> rectangle = std::make_unique<rt::Rectangle>(p1, s1, s2, rt::Color{255, 255, 255});
+			std::unique_ptr<rt::Rectangle> rectangle = std::make_unique<rt::Rectangle>(p1, s1, s2, color);
 			rectangle->origin += origin;
 			return rectangle;
 		}

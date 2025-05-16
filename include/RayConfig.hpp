@@ -36,6 +36,7 @@ class RayConfig {
 
         rt::Camera readCamera();
         Light readAmbientLight();
+        bool getModelList(HittableVector &hittable, libconfig::Setting &parent);
 
     private:
         libconfig::Config _cfg;
