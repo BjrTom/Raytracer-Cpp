@@ -80,21 +80,19 @@ namespace objl {
 			return ret;
 		}
 
-		std::vector<Vec3> ReadPoints(size_t &i) const {
-			std::vector<Vec3> points;
-
+		void ReadPoints(size_t &i) {
 			for (; i < this->files.size() && !this->files.at(i).starts_with('v'); i++) {}
 			for (Vec3 temp = {0, 0, 0}; i < this->files.size() && this->files.at(i).starts_with('v'); i++) {
 				std::stringstream ifs(this->files.at(i).substr(1).c_str());
 				ifs >> temp.x >> temp.y >> temp.z;
-				points.push_back(temp);
+				this->points.push_back(temp);
 			}
-			return points;
 		}
 
 	private:
 		std::vector<std::string> files;
 		std::vector<Mesh> objList;
+		std::vector<Vec3> points;
 
 		Type getPointsFromLine(const std::string& line, std::array<size_t, 4> &pts) const {
 			std::stringstream ifs(line.substr(1).c_str());
@@ -117,9 +115,9 @@ namespace objl {
 		bool handleMesh(size_t &i) {
 			Mesh mesh;
 			mesh.name = this->getName(i);
-			std::vector<Vec3> points = this->ReadPoints(i);
 			std::array<size_t, 4> tempPts = {0, 0, 0, 0};
 
+			this->ReadPoints(i);
 			for (; i < this->files.size() && !this->files.at(i).starts_with('f'); i++) {}
 			for (Vertex ver; i < this->files.size() && this->files.at(i).starts_with('f'); i++) {
 				ver.type = getPointsFromLine(this->files.at(i), tempPts);
@@ -156,10 +154,6 @@ namespace objl {
 			rt::Point p3(ver.p3.x, ver.p3.y, ver.p3.z);
 			std::unique_ptr<rt::Triangle> triangle = std::make_unique<rt::Triangle>(p1, p2, p3, color);
 			rt::Point center = triangle->center();
-
-			// triangle->a = (center + ((p1 - center) * size));
-			// triangle->b = (center + ((p2 - center) * size));
-			// triangle->c = (center + ((p3 - center) * size));
 			triangle->translate(origin);
 			return triangle;
 		}
@@ -169,7 +163,6 @@ namespace objl {
 			rt::Point p2(ver.p2.x, ver.p2.y, ver.p2.z);
 			rt::Point p3(ver.p3.x, ver.p3.y, ver.p3.z);
 			rt::Point p4(ver.p4.x, ver.p4.y, ver.p4.z);
-
 			rt::Vector s1 = p2 - p1;
 			rt::Vector s2 = p4 - p1;
 
@@ -192,7 +185,6 @@ namespace objl {
 			return objs;
 		}
 	};
-
 }
 
 std::ostream& operator<<(std::ostream& os, const objl::Type& type) {
