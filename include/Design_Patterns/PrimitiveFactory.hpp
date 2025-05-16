@@ -27,7 +27,7 @@ class PrimitiveFactory {
             // {"rectangle", &PrimitiveFactory::createRectangle},
         }) {}
 
-        Shape createShape(const std::string &type, const Values &);
+        Shape createObject(const std::string &type, const Values &);
 
     private:
         std::map<std::string, Shape (PrimitiveFactory::*)(const Values &)> _creators;

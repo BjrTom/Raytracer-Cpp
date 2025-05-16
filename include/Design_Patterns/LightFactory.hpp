@@ -24,7 +24,7 @@ class LightFactory {
             {"directionals", &LightFactory::createDirectionalLight},
         }) {}
 
-        Light createLight(const std::string &type, const Values &);
+        Light createObject(const std::string &type, const Values &);
 
     private:
         std::map<std::string, Light (LightFactory::*)(const Values &)> _creators;

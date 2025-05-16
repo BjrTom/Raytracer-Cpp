@@ -10,7 +10,7 @@
 
 #include <iostream>
 
-Shape PrimitiveFactory::createShape(const std::string &type, const Values &val)
+Shape PrimitiveFactory::createObject(const std::string &type, const Values &val)
 {
     if (!_creators.contains(type))
         throw ParseError("Object type '" + type + "' does not exist");

@@ -24,16 +24,15 @@ class RayConfig {
         RayConfig(const std::string &filename);
 
         HittableVector readPrimitives();
-        bool getHittableList(HittableVector &hittables,
-            const libconfig::Setting &parent, const std::string &type);
-        bool getHittable(HittableVector &hittables,
-            libconfig::Setting &object, const std::string &type);
-
         LightVector readLights();
-        bool getLightSourceList(LightVector &lights,
-            const libconfig::Setting &parent, const std::string &type);
-        bool getLightSource(LightVector &lights,
-            libconfig::Setting &object, const std::string &type);
+
+    template <class T, class Factory>
+    bool getObject(std::vector<T> &hittables, Factory factory,
+        libconfig::Setting &object, const std::string &type);
+
+    template <class T, class Factory>
+    bool getObjectList(std::vector<T> &hittables, Factory factory,
+        const libconfig::Setting &parent, const std::string &type);
 
         rt::Camera readCamera();
 

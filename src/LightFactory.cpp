@@ -7,7 +7,7 @@
 
 #include "LightFactory.hpp"
 
-Light LightFactory::createLight(const std::string &type, const Values &val)
+Light LightFactory::createObject(const std::string &type, const Values &val)
 {
     if (!_creators.contains(type))
         throw ParseError("Light type '" + type + "' does not exist");
