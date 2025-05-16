@@ -10,6 +10,7 @@ raytracer
 # misc
 misc
 build
+*.idea
 *.vscode
 *.dSYM
 *.ppm

@@ -4,14 +4,21 @@ project(Raytracer LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 
-include_directories(${PROJECT_SOURCE_DIR}/include)
+include_directories(
+    ${PROJECT_SOURCE_DIR}/include
+    ${PROJECT_SOURCE_DIR}/include/3D_Objects
+    ${PROJECT_SOURCE_DIR}/include/2D_Objects
+    ${PROJECT_SOURCE_DIR}/include/Lights
+    ${PROJECT_SOURCE_DIR}/include/Attributes
+    ${PROJECT_SOURCE_DIR}/include/Design_Patterns
+    )
 
 set(SRC
     src/Main.cpp
+    src/PrimitiveFactory.cpp
+    src/LightFactory.cpp
     src/RayConfig.cpp
-    src/Sphere3D.cpp
-    src/IAObject.cpp
-    src/Plane.cpp
+    src/LightSource.cpp
 )
 
 add_compile_options(-Wall -Wextra -Werror)

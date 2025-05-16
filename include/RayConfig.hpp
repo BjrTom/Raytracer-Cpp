@@ -12,38 +12,33 @@
 #include <exception>
 #include <vector>
 
-#include "Rectangle3D.hpp"
+#include "PrimitiveFactory.hpp"
+#include "LightFactory.hpp"
 #include "Camera.hpp"
-#include "Light.hpp"
 
-#include "Sphere3D.hpp"
-#include "Plane.hpp"
+using HittableVector = std::vector<std::unique_ptr<rt::Hittable>>;
+using LightVector = std::vector<std::unique_ptr<rt::LightSource>>;
 
 class RayConfig {
     public:
         RayConfig(const std::string &filename);
 
-        void readSpheres(std::vector<std::unique_ptr<rt::Hittable>> &objs);
-        void readPlans(std::vector<std::unique_ptr<rt::Hittable>> &objs);
-        void readLights(std::vector<std::unique_ptr<rt::LightSource>> &lights);
-        rt::Camera readCamera(void);
+        HittableVector readPrimitives();
+        LightVector readLights();
 
-        class FileError: public std::exception {
-            public:
-                FileError(const std::string &msg): _str("File: " + msg) {}
-                const char *what() const throw() override { return _str.c_str(); }
-            private:
-                std::string _str;
-        };
-        class ParseError: public std::exception {
-            public:
-                ParseError(const std::string &msg): _str("Parse: " + msg) {}
-                const char *what() const throw() override { return _str.c_str(); }
-            private:
-                std::string _str;
-        };
+    template <class T, class Factory>
+    bool getObject(std::vector<T> &hittables, Factory factory,
+        libconfig::Setting &object, const std::string &type);
+
+    template <class T, class Factory>
+    bool getObjectList(std::vector<T> &hittables, Factory factory,
+        const libconfig::Setting &parent, const std::string &type);
+
+        rt::Camera readCamera();
 
     private:
         libconfig::Config _cfg;
         std::string _filename;
+        PrimitiveFactory _PFactory;
+        LightFactory _LFactory;
 };
