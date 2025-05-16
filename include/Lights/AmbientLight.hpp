@@ -11,13 +11,16 @@
 
 namespace rt
 {
-    class AmbiantLight {
+    class AmbientLight : public LightSource {
     public:
-        AmbiantLight(): brightness(0.1), color({255, 255, 255}) {}
-        AmbiantLight(const float &brightness, const Color &color):
-            brightness(brightness), color(color) {}
+        AmbientLight(): LightSource(0.3) {}
+        AmbientLight(const float &brightness, const Color &color):
+            LightSource (brightness, color) {}
+        ~AmbientLight() override {}
 
-        double brightness;
-        Color color;
+        Vector getVector(const Point &) const override { return {0, 0, 0}; }
+
+        Color getLightColor(const Scene &, const Point &,
+            const std::unique_ptr<rt::Hittable> &) const override { return {0, 0, 0}; }
     };
 }

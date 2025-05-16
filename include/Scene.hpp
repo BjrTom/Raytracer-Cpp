@@ -19,12 +19,12 @@
 namespace rt {
     class Scene {
         public:
-            Scene(std::vector<std::unique_ptr<Hittable>> &objs, std::vector<std::unique_ptr<LightSource>> &lights, Camera &cam)
-            : objs(objs), lights(lights), cam(cam) {}
+            Scene(std::vector<std::unique_ptr<Hittable>> &objs, std::vector<std::unique_ptr<LightSource>> &lights, std::unique_ptr<LightSource> &ambient, Camera &cam)
+            : objs(objs), lights(lights), ambient(ambient), cam(cam) {}
 
             std::vector<std::unique_ptr<Hittable>> &objs;
             std::vector<std::unique_ptr<LightSource>> &lights;
-            rt::AmbiantLight ambiant;
+            std::unique_ptr<LightSource> &ambient;
             Camera &cam;
     };
 }

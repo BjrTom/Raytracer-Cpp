@@ -35,6 +35,7 @@ class RayConfig {
             const libconfig::Setting &parent, const std::string &type);
 
         rt::Camera readCamera();
+        Light readAmbientLight();
 
     private:
         libconfig::Config _cfg;

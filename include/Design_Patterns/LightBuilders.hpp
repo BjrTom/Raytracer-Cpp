@@ -61,13 +61,16 @@ class AmbiantLightBuilder : public IBuilder {
             reset();
         }
 
-        void reset() override { _light = rt::AmbiantLight{}; }
+        void reset() override { _light = rt::AmbientLight{}; }
 
         void setColor(const std::vector<double> &v) override
             { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0], v[1], v[2]}; }
         void setBrightness(const std::vector<double> &v)
             { CHECK_SIZE(v, 1) _light.brightness = v.front(); }
+        rt::AmbientLight getLight()
+            { auto s = _light; reset(); return s; }
+
 
     private:
-        rt::AmbiantLight _light;
+        rt::AmbientLight _light;
 };

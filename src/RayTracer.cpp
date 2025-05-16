@@ -23,12 +23,11 @@ namespace rt
         const Scene &scene, const std::unique_ptr<rt::Hittable> &obj)
     {
         Color lightColor;
-        AmbiantLight ambiantLight(0.1, {255, 255, 255});
 
         for (const std::unique_ptr<LightSource> &light: scene.lights) {
             lightColor += light->getLightColor(scene, hPoint, obj);
         }
-        lightColor += ambiantLight.color * ambiantLight.brightness;
+        lightColor += scene.ambient->color * scene.ambient->brightness;
         lightColor.clamp();
         color *= lightColor;
     }
@@ -78,15 +77,17 @@ void rayTracer(char *filepath)
 {
     HittableVector hittables;
     LightVector lights;
+    Light amb;
     rt::Camera cam;
     {
         RayConfig rconf(filepath);
         hittables = rconf.readPrimitives();
         lights = rconf.readLights();
         cam = rconf.readCamera();
+        amb = rconf.readAmbientLight();
     }
 
-    rt::Scene scene(hittables, lights, cam);
+    rt::Scene scene(hittables, lights, amb, cam);
 
     rt::print(scene);
 }

@@ -37,3 +37,12 @@ Light LightFactory::createDirectionalLight(const Values &map)
         _directionalB.setBrightness(map.at("brightness"));
     return std::make_unique<rt::DirectionalLight>(_directionalB.getLight());
 }
+
+Light LightFactory::createAmbiantLight(const Values &map)
+{
+    if (map.contains("color"))
+        _ambientB.setColor(map.at("color"));
+    if (map.contains("brightness"))
+        _ambientB.setBrightness(map.at("brightness"));
+    return std::make_unique<rt::AmbientLight>(_ambientB.getLight());
+}

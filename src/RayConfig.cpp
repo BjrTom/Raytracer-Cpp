@@ -94,6 +94,18 @@ LightVector RayConfig::readLights()
     return lightsources;
 }
 
+Light RayConfig::readAmbientLight()
+{
+    if (!_cfg.exists("lights") || !_cfg.getRoot()["lights"].isAggregate())
+        throw ParseError("No lights");
+    auto &lights = _cfg.getRoot()["lights"];
+    if (!lights.exists("ambient") || !lights["ambient"].isAggregate())
+        throw ParseError("Invalid Ambiant Light value");
+    LightVector ambient;
+    getObject<Light, LightFactory>(ambient, _LFactory, lights["ambient"], "ambient");
+    return std::move(ambient.front());
+}
+
 bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char *value=NULL)
 {
     if (value == NULL)
