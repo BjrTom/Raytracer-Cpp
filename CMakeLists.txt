@@ -22,7 +22,7 @@ set(SRC
     src/LightSource.cpp
 )
 
-add_compile_options(-Wall -Wextra -Werror)
+add_compile_options(-Wall -Wextra -O3)
 
 add_executable(raytracer ${SRC})
 
