@@ -16,6 +16,7 @@
 
 #include "RayConfig.hpp"
 #include "PrimitiveFactory.hpp"
+#include "Rectangle.hpp"
 
 #define BIGGEST(v1, v2) v1 > v2 ? v1 : v2
 
@@ -95,10 +96,12 @@ int main(int argc, char **argv)
     auto l = rconf.readLights();
     auto c = rconf.readCamera();
 
+    rt::Rectangle *rec = new rt::Rectangle({20, -10, 30}, {20, 0, 0}, {0, 20, 10}, {255, 0, 0});
     // rt::Screen rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
     // rt::Point origin(0, 0, 0);
     // rt::Camera cam(origin, rec);
 
+    v.push_back(std::unique_ptr<rt::Rectangle>(rec));
     rt::Scene scene(v, l, c);
 
     rt::print(scene);

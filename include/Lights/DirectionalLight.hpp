@@ -32,11 +32,9 @@ namespace rt
             double brightness = 0;
             Color rayColor;
 
-            if (obj->hits(lightRay, p, 1)) {
-                if (not (IS_CLOSE(p, hPoint))) {
+            if (obj->hits(lightRay, p, 1))
+                if (not (IS_CLOSE(p, hPoint)))
                     isBlocked = true;
-                }
-            }
             for (auto &lookedObj: scene.objs) {
                 if (lookedObj->hits(lightRay, p, 2)) {
                     if (IS_CLOSE(Vector(p - lightRay.origin).normalize(), lightVec.normalize())) {
