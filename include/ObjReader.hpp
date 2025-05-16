@@ -8,12 +8,15 @@
 #pragma once
 
 #include "Hittable.hpp"
+#include "Triangle.hpp"
+#include "Rectangle.hpp"
 
 #include <array>
 #include <vector>
 #include <string>
 #include <iostream>
 #include <fstream>
+#include <memory>
 #include <sstream>
 
 namespace objl {
@@ -42,12 +45,26 @@ namespace objl {
 	};
 
 	class Loader {
-	private:
-		std::vector<std::string> files;
-		std::vector<Mesh> objList;
 	public:
 		Loader() {}
 		~Loader() {}
+
+		std::vector<std::unique_ptr<rt::Hittable>> ReadFile(const std::string& filePath, const rt::Vector &origin, const rt::Color &color, double size) {
+			std::ifstream stream = std::ifstream(filePath);
+
+			if (!stream.is_open()) {
+				std::cerr << "Unable to open file: " << filePath << std::endl;
+				return {};
+			}
+			getFile(stream);
+			for (size_t i = 0; i < this->files.size();) {
+				for (; i < this->files.size() && (!this->files.at(i).starts_with('o') &&
+					!this->files.at(i).starts_with('v')); i++) {}
+				if (!this->handleMesh(i))
+					return {};
+			}
+			return getObjs(origin, color, size);
+		}
 
 		std::vector<Mesh> getMeshes() {
 			return this->objList;
@@ -74,6 +91,10 @@ namespace objl {
 			}
 			return points;
 		}
+
+	private:
+		std::vector<std::string> files;
+		std::vector<Mesh> objList;
 
 		Type getPointsFromLine(const std::string& line, std::array<size_t, 4> &pts) const {
 			std::stringstream ifs(line.substr(1).c_str());
@@ -129,47 +150,46 @@ namespace objl {
 			stream.close();
 		}
 
-		std::unique_ptr<rt::Hittable> createTris(const Vertex &ver) {
+		std::unique_ptr<rt::Hittable> createTris(const Vertex &ver, const rt::Vector &origin, const rt::Color &color, double size) {
 			rt::Point p1(ver.p1.x, ver.p1.y, ver.p1.z);
 			rt::Point p2(ver.p2.x, ver.p2.y, ver.p2.z);
 			rt::Point p3(ver.p3.x, ver.p3.y, ver.p3.z);
-			std::unique_ptr<rt::Hittable> triangle = std::make_unique<rt::Triangle3D>(p1, p2, p3, rt::Color(255, 0, 0));
+			std::unique_ptr<rt::Triangle> triangle = std::make_unique<rt::Triangle>(p1, p2, p3, color);
+			rt::Point center = triangle->center();
+
+			// triangle->a = (center + ((p1 - center) * size));
+			// triangle->b = (center + ((p2 - center) * size));
+			// triangle->c = (center + ((p3 - center) * size));
+			triangle->translate(origin);
 			return triangle;
 		}
 
-		std::unique_ptr<rt::Hittable> createQuads(const Vertex &ver) {
+		std::unique_ptr<rt::Hittable> createQuads(const Vertex &ver, const rt::Vector &origin, const rt::Color &color ,double size) {
 			rt::Point p1(ver.p1.x, ver.p1.y, ver.p1.z);
 			rt::Point p2(ver.p2.x, ver.p2.y, ver.p2.z);
 			rt::Point p3(ver.p3.x, ver.p3.y, ver.p3.z);
 			rt::Point p4(ver.p4.x, ver.p4.y, ver.p4.z);
-			std::unique_ptr<rt::Hittable> triangle = std::make_unique<rt::Triangle3D>(p1, p2, p3, rt::Color(255, 0, 0));
-			return triangle;
+
+			rt::Vector s1 = p2 - p1;
+			rt::Vector s2 = p4 - p1;
+
+			s1 *= size;
+			s2 *= size;
+
+			std::unique_ptr<rt::Rectangle> rectangle = std::make_unique<rt::Rectangle>(p1, s1, s2, rt::Color{255, 255, 255});
+			rectangle->origin += origin;
+			return rectangle;
 		}
 
-		void addObjs(std::vector<std::unique_ptr<rt::Hittable>> &objs) {
+		std::vector<std::unique_ptr<rt::Hittable>> getObjs(const rt::Vector &origin ,const rt::Color &color ,double size) {
+			std::vector<std::unique_ptr<rt::Hittable>> objs;
 			for (Mesh mesh : this->objList)
 				for (Vertex ver : mesh.vertices) {
-					std::unique_ptr<rt::Hittable> triangle = ver.type == TRIS ? createTris(ver) : createQuads(ver);
+					std::unique_ptr<rt::Hittable> triangle = ver.type == TRIS
+						? createTris(ver, origin, color, size) : createQuads(ver, origin, color, size);
 					objs.push_back(std::move(triangle));
 				}
-		}
-
-		bool ReadFile(const std::string& filePath, std::vector<std::unique_ptr<rt::Hittable>> &objs) {
-			std::ifstream stream = std::ifstream(filePath);
-
-			if (!stream.is_open()) {
-				std::cerr << "Unable to open file: " << filePath << std::endl;
-				return false;
-			}
-			getFile(stream);
-			for (size_t i = 0; i < this->files.size();) {
-				for (; i < this->files.size() && (!this->files.at(i).starts_with('o') &&
-					!this->files.at(i).starts_with('v')); i++) {}
-				if (!this->handleMesh(i))
-					return false;
-			}
-			addObjs(objs);
-			return true;
+			return objs;
 		}
 	};
 
