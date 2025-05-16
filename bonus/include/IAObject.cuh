@@ -11,6 +11,7 @@
 #define OPEQ(sign, ret, type) ret &operator sign(const type &var)
 
 #include <cmath>
+#include <ostream>
 
 namespace rt
 {
@@ -32,6 +33,9 @@ namespace rt
 
         __device__ __host__ OP(==, bool, AObject) { return (this->x == var.x && this->y == var.y && this->z == var.z); }
         __device__ __host__ OP(!=, bool, AObject) { return !(*this == var); }
+
+        friend std::ostream &operator<<(std::ostream &stream, const rt::AObject &obj)
+        { return stream << obj.x << " " << obj.y << " " << obj.z; }
 
         double x;
         double y;

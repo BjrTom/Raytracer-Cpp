@@ -17,7 +17,7 @@ set(SRC_CUDA
 
 set_source_files_properties(${SRC_CUDA} PROPERTIES COMPILE_OPTIONS "--expt-relaxed-constexpr")
 
-add_compile_options(-Wall -Wextra)
+add_compile_options(-Wall -Wextra -O3)
 
 add_executable(raytracer ${SRC_CUDA})
 

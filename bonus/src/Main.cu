@@ -88,7 +88,7 @@ rt::scene *cudAllocScene(
 }
 
 void splitlines(const rt::Camera &cam, const rt::scene &cudaScene, rt::Camera &cudaCam,
-    size_t &cudaStart, uint8_t *cudaPixels, u_int8_t *pixels, size_t start = 0)
+    size_t &cudaStart, uint8_t &cudaPixels, u_int8_t &pixels, size_t start = 0)
 {
     size_t newHeight(std::min(READ_SIZE / cam.screen.width.length(), cam.screen.height.length() - start));
     size_t height(std::min(newHeight, size_t(512)));
@@ -96,16 +96,16 @@ void splitlines(const rt::Camera &cam, const rt::scene &cudaScene, rt::Camera &c
 
     cudaMemcpy(&cudaCam, &cam, sizeof(rt::Camera), cudaMemcpyHostToDevice);
     cudaMemcpy(&cudaStart, &start, sizeof(size_t), cudaMemcpyHostToDevice);
-    rt::PixelCompute<<<cam.screen.width.length(), height>>>(cudaScene, cudaPixels, cudaStart);
-    cudaMemcpy(pixels + sizeof(uint32_t) * size_t(start * cam.screen.width.length()),
-        cudaPixels, sizeof(uint32_t) * size, cudaMemcpyDeviceToHost);
+    rt::PixelCompute<<<cam.screen.width.length(), height>>>(cudaScene, &cudaPixels, cudaStart);
+    cudaMemcpy(&pixels + sizeof(uint32_t) * size_t(start * cam.screen.width.length()),
+        &cudaPixels, sizeof(uint32_t) * size, cudaMemcpyDeviceToHost);
 
     if (height < size_t(cam.screen.height.length() - start))
         splitlines(cam, cudaScene, cudaCam, cudaStart, cudaPixels, pixels, start + height);
 }
 
 template <typename ...Args>
-void displayThread(std::atomic<bool> &end, rt::Camera &cam, uint8_t *pixels, Args... args)
+void displayThread(bool &end, rt::Camera &cam, uint8_t *pixels, Args... args)
 {
     SFMLModule window(args...);
 
@@ -113,7 +113,7 @@ void displayThread(std::atomic<bool> &end, rt::Camera &cam, uint8_t *pixels, Arg
         window.display(pixels);
         window.pollEvents(cam);
     }
-    end.store(true);
+    end = true;
 }
 
 int main(int argc, char *const *argv)
@@ -131,6 +131,7 @@ int main(int argc, char *const *argv)
     uint8_t *cudaPixels(nullptr);
     rt::Camera *cudaCam(nullptr);
     rt::Camera cam(checkShapes(rconf, spheres, planes, lights));
+    bool end(false);
 
     cudaMalloc(&cudaCam, sizeof(rt::Camera));
     cudaMalloc(&cudaStart, sizeof(size_t));
@@ -138,15 +139,18 @@ int main(int argc, char *const *argv)
 
     rt::scene *cudaScene(cudAllocScene(spheres, planes, triangles, cylinders, cones, lights, *cudaCam, *cudaStart));
     uint8_t *pixels((u_int8_t *)calloc(cam.screen.width.length() * cam.screen.height.length(), sizeof(u_int32_t)));
-    std::atomic<bool> end(false);
+    uint8_t *pixelArray((u_int8_t *)calloc(cam.screen.width.length() * cam.screen.height.length(), sizeof(u_int32_t)));
     std::jthread display(
-        displayThread<std::string, size_t, size_t>,
-        std::ref(end), std::ref(cam), pixels,
+        displayThread<const std::string &, size_t, size_t>,
+        std::ref(end), std::ref(cam), pixelArray,
         "RayTracer", cam.screen.width.length(), cam.screen.height.length()
     );
+    while (not end) {
+        splitlines(cam, *cudaScene, *cudaCam, *cudaStart, *cudaPixels, *pixels);
+        memcpy(pixelArray, pixels, cam.screen.width.length() * cam.screen.height.length() * sizeof(uint32_t));
+    }
 
-    while (not end.load())
-        splitlines(cam, *cudaScene, *cudaCam, *cudaStart, cudaPixels, pixels);
     free(pixels);
+    free(pixelArray);
     return 0;
 }

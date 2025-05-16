@@ -21,7 +21,7 @@
 
 namespace rt
 {
-    template<typename T, typename U>
+    template<class T, class U>
     __device__ bool block(const U &otherObj, const T &obj, const Ray &shadowRay, const LightSource &light)
     {
         Point blockPoint;
@@ -35,7 +35,7 @@ namespace rt
             and ISCLOSE(shadowRay.direction.normalize(), Vector(blockPoint - light.getOrigin()).normalize()));
     }
 
-    template<typename T>
+    template<class T>
     __device__ bool isBlocked(const scene &scene, const T &obj, const Ray &shadowRay, const LightSource &light)
     {
         for (size_t i = 0;; i += 1) {
@@ -43,17 +43,17 @@ namespace rt
                 if (block(scene.spheres[SPHERE(i)], obj, shadowRay, light)) return true;
             } else if (PLANE(i) < scene.planeSize) {
                 if (block(scene.planes[PLANE(i)], obj, shadowRay, light)) return true;
-            // } else if (TRIANGLE(i) < scene.triangleSize) {
-            //     if (block(scene.triangles[TRIANGLE(i)], obj, shadowRay, light)) return true;
-            // } else if (CYLINDER(i) < scene.cylinderSize) {
-            //     if (block(scene.cylinders[CYLINDER(i)], obj, shadowRay, light)) return true;
-            // } else if (CONE(i) < scene.coneSize) {
-            //     if (block(scene.cones[CONE(i)], obj, shadowRay, light)) return true;
+            } else if (TRIANGLE(i) < scene.triangleSize) {
+                if (block(scene.triangles[TRIANGLE(i)], obj, shadowRay, light)) return true;
+            } else if (CYLINDER(i) < scene.cylinderSize) {
+                if (block(scene.cylinders[CYLINDER(i)], obj, shadowRay, light)) return true;
+            } else if (CONE(i) < scene.coneSize) {
+                if (block(scene.cones[CONE(i)], obj, shadowRay, light)) return true;
             } else return false;
         }
     }
 
-    template<typename T>
+    template<class T>
     __device__ void setColorBrightness(const scene &scene, const T &obj,
         Color &color, const Point &hPoint, double pixelBrightness)
     {
@@ -80,7 +80,7 @@ namespace rt
         color *= pixelBrightness;
     }
 
-    template<typename T>
+    template<class T>
     __device__ void checkHit(const scene &scene, const T &obj, Color &color, const Ray &camRay,
         Point &firstHPoint, double &vecLenght, ssize_t &index, size_t i)
     {
@@ -114,12 +114,12 @@ namespace rt
                 checkHit(scene, scene.spheres[SPHERE(i)], color, camRay, firstHPoint, vecLenght, index, i);
             else if (PLANE(i) < scene.planeSize)
                 checkHit(scene, scene.planes[PLANE(i)], color, camRay, firstHPoint, vecLenght, index, i);
-            // else if (TRIANGLE(i) < scene.triangleSize)
-            //     checkHit(scene, scene.triangles[TRIANGLE(i)], color, camRay, firstHPoint, vecLenght, index, i);
-            // else if (CYLINDER(i) < scene.cylinderSize)
-            //     checkHit(scene, scene.cylinders[CYLINDER(i)], color, camRay, firstHPoint, vecLenght, index, i);
-            // else if (CONE(i) < scene.coneSize)
-            //     checkHit(scene, scene.cones[CONE(i)], color, camRay, firstHPoint, vecLenght, index, i);
+            else if (TRIANGLE(i) < scene.triangleSize)
+                checkHit(scene, scene.triangles[TRIANGLE(i)], color, camRay, firstHPoint, vecLenght, index, i);
+            else if (CYLINDER(i) < scene.cylinderSize)
+                checkHit(scene, scene.cylinders[CYLINDER(i)], color, camRay, firstHPoint, vecLenght, index, i);
+            else if (CONE(i) < scene.coneSize)
+                checkHit(scene, scene.cones[CONE(i)], color, camRay, firstHPoint, vecLenght, index, i);
             else break;
         }
         if (index != -1) {
@@ -127,12 +127,12 @@ namespace rt
                 setColorBrightness(scene, scene.spheres[SPHERE(index)], color, firstHPoint, ambiant_light);
             else if (PLANE(index) < scene.planeSize)
                 setColorBrightness(scene, scene.planes[PLANE(index)], color, firstHPoint, ambiant_light);
-            // else if (TRIANGLE(index) < scene.triangleSize)
-            //     setColorBrightness(scene, scene.triangles[TRIANGLE(index)], color, firstHPoint, ambiant_light);
-            // else if (CYLINDER(index) < scene.cylinderSize)
-            //     setColorBrightness(scene, scene.cylinders[CYLINDER(index)], color, firstHPoint, ambiant_light);
-            // else if (CONE(index) < scene.coneSize)
-            //     setColorBrightness(scene, scene.cones[CONE(index)], color, firstHPoint, ambiant_light);
+            else if (TRIANGLE(index) < scene.triangleSize)
+                setColorBrightness(scene, scene.triangles[TRIANGLE(index)], color, firstHPoint, ambiant_light);
+            else if (CYLINDER(index) < scene.cylinderSize)
+                setColorBrightness(scene, scene.cylinders[CYLINDER(index)], color, firstHPoint, ambiant_light);
+            else if (CONE(index) < scene.coneSize)
+                setColorBrightness(scene, scene.cones[CONE(index)], color, firstHPoint, ambiant_light);
         }
         array[pos + 0] = color.r;
         array[pos + 1] = color.g;
