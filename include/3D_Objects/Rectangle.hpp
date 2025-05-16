@@ -15,6 +15,7 @@ namespace rt
 {
     class Rectangle: virtual public Hittable  {
     public:
+        Rectangle(): Hittable() {}
         Rectangle(const Point &origin, const Vector &width, const Vector &height,
             const Color &color): Hittable (origin, color), width(width), height(height) {}
         ~Rectangle() override {}

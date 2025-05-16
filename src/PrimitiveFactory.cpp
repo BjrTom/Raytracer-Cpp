@@ -58,6 +58,18 @@ std::unique_ptr<rt::Hittable> PrimitiveFactory::createTriangle(const Values &map
     return std::make_unique<rt::Triangle>(_triangleB.getShape());
 }
 
+std::unique_ptr<rt::Hittable> PrimitiveFactory::createRectangle(const Values &map)
+{
+    if ( !(map.contains("position")) && !(map.contains("width") && map.contains("height")))
+        throw ParseError("Missing either first, second or third point");
+    _rectangleB.setOrigin(map.at("position"));
+    _rectangleB.setHeight(map.at("height"));
+    _rectangleB.setWidth(map.at("width"));
+    if (map.contains("color"))
+        _rectangleB.setColor(map.at("color"));
+    return std::make_unique<rt::Rectangle>(_rectangleB.getShape());
+}
+
 Shape PrimitiveFactory::createCylinder(const Values &map)
 {
     if (!(map.contains("position") && map.contains("radius")

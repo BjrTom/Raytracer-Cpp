@@ -87,7 +87,9 @@ bool RayConfig::getModelList(HittableVector &hittable, libconfig::Setting &paren
             cur["color"].getLength() == 3 && cur["color"][0].isNumber()))
             throw ParseError("Missing or invalid color for model");
         rt::Point origin(cur["position"][0], cur["position"][1], cur["position"][2]);
-        rt::Color color(cur["color"][0], cur["color"][1], cur["color"][2]);
+        double c1 = cur["color"][0];
+        rt::Color color(c1 / 255.0,
+            double(cur["color"][1]) / 255.0 , double(cur["color"][2]) / 255);
         objl::Loader loader;
         for (auto &o : loader.ReadFile(cur["file"], origin, color, 1))
             hittable.push_back(std::move(o));
@@ -104,6 +106,7 @@ HittableVector RayConfig::readPrimitives()
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "spheres");
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "planes");
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "triangles");
+    getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "rectangles");
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "cylinders");
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "cones");
     getModelList(hittables, primitives);
@@ -165,12 +168,15 @@ rt::Camera RayConfig::readCamera(void)
         throw ParseError("Missing resolution for camera.");
     if (!(camera.lookupValue("fieldOfView", fov)))
         throw ParseError("Missing FOV for camera.");
-    if (!(lookupVector(camera["resolution"], rotation))) {}
-
-    return rt::Camera(
+    rt::Camera cam(
         rt::Point(position.x, position.y, position.z),
         rt::Screen(
-            {position.x - (width / 2),  position.y + (height / 2),  position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
+            {position.x - (width / 2),  position.y + (height / 2),
+                position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
             {width, 0, 0}, {0, -height, 0})
-        );
+    );
+    if (lookupVector(camera, rotation, "rotation") && camera["rotation"].exists("angle")
+        && camera["rotation"]["angle"].isNumber())
+        cam.rotate(rotation, camera["rotation"]["angle"]);
+    return cam;
 }

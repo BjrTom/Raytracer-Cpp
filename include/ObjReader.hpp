@@ -56,14 +56,19 @@ namespace objl {
 				std::cerr << "Unable to open file: " << filePath << std::endl;
 				return {};
 			}
-			getFile(stream);
-			for (size_t i = 0; i < this->files.size();) {
-				for (; i < this->files.size() && (!this->files.at(i).starts_with('o') &&
-					!this->files.at(i).starts_with('v')); i++) {}
-				if (!this->handleMesh(i)) {
-					std::cerr << "Error on line: " << i << std::endl;
-					return {};
+			try {
+				getFile(stream);
+				for (size_t i = 0; i < this->files.size();) {
+					for (; i < this->files.size() && (!this->files.at(i).starts_with('o') &&
+						!this->files.at(i).starts_with('v')); i++) {}
+					if (!this->handleMesh(i)) {
+						std::cerr << "Error on line: " << i << std::endl;
+						return {};
+					}
 				}
+			} catch(const std::out_of_range& e) {
+				std::cerr << "Invalid File." << '\n';
+				return {};
 			}
 			return getObjs(origin, color, size);
 		}

@@ -14,6 +14,7 @@
 #include "Triangle.hpp"
 #include "Cylinder.hpp"
 #include "Cone.hpp"
+#include "Rectangle.hpp"
 
 class SphereBuilder : virtual public IBuilder {
     public:
@@ -86,6 +87,31 @@ class TriangleBuilder : virtual public IBuilder {
 
     private:
         rt::Triangle _triangle;
+};
+
+class RectangleBuilder : virtual public IBuilder {
+    public:
+        RectangleBuilder() {
+            reset();
+        }
+
+        void reset() override { _rectangle = rt::Rectangle(); }
+
+        void setOrigin(const std::vector<double> &v)
+            { CHECK_SIZE(v, 3) _rectangle.origin = rt::Point{v[0], v[1], v[2]}; }
+        void setColor(const std::vector<double> &v) override
+            { CHECK_SIZE(v, 3) _rectangle.color = rt::Color{v[0] / 255.0, v[1] / 255.0, v[2] / 255.0}; }
+        void setWidth(const std::vector<double> &v)
+            { CHECK_SIZE(v, 3) _rectangle.width = rt::Vector{v[0], v[1], v[2]}; }
+        void setHeight(const std::vector<double> &v)
+            { CHECK_SIZE(v, 3) _rectangle.height = rt::Vector{v[0], v[1], v[2]}; }
+        void setRotation(const std::vector<double> &v)
+            { CHECK_SIZE(v, 4) _rectangle.rotate({v[0], v[1], v[2]}, v[3]); }
+        rt::Rectangle getShape()
+            { auto p = _rectangle; reset(); return p; }
+
+    private:
+        rt::Rectangle _rectangle;
 };
 
 class CylinderBuilder : virtual public IBuilder {
