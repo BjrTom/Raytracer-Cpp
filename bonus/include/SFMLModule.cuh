@@ -59,7 +59,7 @@ public:
     {
         sf::Event event;
         rt::Vector center((cam.screen.pointAt(cam.screen.width.length() / 2,
-            cam.screen.height.length() / 2) - cam.getOrigin()).normalize());
+            cam.screen.height.length() / 2) - cam.origin).normalize());
 
         while (this->_window.pollEvent(event)) {
             if (event.type == sf::Event::Closed)
