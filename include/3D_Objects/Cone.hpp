@@ -14,6 +14,8 @@
 namespace rt {
     class Cone: virtual public Hittable {
     public:
+        Cone():
+            Hittable(), radius(), height(), axis() {}
         Cone(const Point &origin, double radius, double height, const Color &color, const Vector &axis):
             Hittable(origin, color), radius(radius), height(height), axis(axis.normalize()) {}
         ~Cone() override {}

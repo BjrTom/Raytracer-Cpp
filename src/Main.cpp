@@ -6,81 +6,20 @@
 */
 
 #include <cstdio>
-#include <iostream>
-#include <cmath>
-#include <vector>
-#include <memory>
 #include <unistd.h>
+#include <iostream>
+#include "Main.hpp"
 
-#include <Scene.hpp>
-
-#include "RayConfig.hpp"
-#include "PrimitiveFactory.hpp"
-
-#define BIGGEST(v1, v2) v1 > v2 ? v1 : v2
-
-namespace rt
-{
-    void setColorBrightness(Color &color, const Point &hPoint,
-        const Scene &scene, const std::unique_ptr<rt::Hittable> &obj)
-    {
-        Color lightColor;
-        AmbiantLight ambiantLight(0.1, {255, 255, 255});
-
-        for (const std::unique_ptr<LightSource> &light: scene.lights) {
-            lightColor += light->getLightColor(scene, hPoint, obj);
-        }
-        lightColor += ambiantLight.color * ambiantLight.brightness;
-        lightColor.clamp();
-        color *= lightColor;
-    }
-
-    void print(Scene &scene)
-    {
-        double height = scene.cam.screen.height.length();
-        double width = scene.cam.screen.width.length();
-        size_t index = 0;
-        bool hasHit = false;
-        Point firstHPoint;
-
-        std::cout << "P3" << std::endl;
-        std::cout << width << " " << height << std::endl;
-        std::cout << "255" << std::endl;
-        for (double y = 0; y < height; y += 1) {
-            for (double x = 0; x < width ; x += 1) {
-                Ray camRay = scene.cam.ray(x, y, width, height);
-                hasHit = false;
-                // calcul de la couleur du pixel
-                double vecLenght = 0;
-                Color color;
-                for (size_t i = 0; i < scene.objs.size(); ++i) {
-                    Point hPoint;
-
-                    if (scene.objs[i]->hits(camRay, hPoint, 2)
-                    && IS_CLOSE(camRay.direction.normalize(), Vector(hPoint - scene.cam.origin).normalize())) {
-                        if (vecLenght == 0 || Vector(hPoint - scene.cam.origin).length() < vecLenght) {
-                            color = scene.objs[i]->color;
-                            index = i;
-                            hasHit = true;
-                            firstHPoint = hPoint;
-                            vecLenght =  Vector(hPoint - scene.cam.origin).length();
-                        }
-                    }
-                }
-                if (hasHit) {
-                    setColorBrightness(color, firstHPoint, scene, scene.objs[index]);
-                }
-                std::cout << color << std::endl;
-            }
-        }
-    }
-}
 
 bool checkArgs(int argc, char **argv) {
     if (argc < 2 || access(argv[1], F_OK) == -1 ||
         std::string(argv[1]) == "-help") {
-        std::cout << "USAGE: ./raytracer <SCENE_FILE>" << std::endl
-        << "  SCENE_FILE: scene configuration" << std::endl;
+        std::cout << "USAGE:" <<
+        std::endl << "\t./raytracer scene_file" <<
+        std::endl << "\n\tscene_file: scene configuration file" <<
+        std::endl << "\nDESCRIPTION:" <<
+        std::endl << "\tRaytracing program that displayd the given scene shapes" <<
+        std::endl << "\tby using raytracing technology";
         return false;
     }
     return true;
@@ -90,17 +29,6 @@ int main(int argc, char **argv)
 {
     if (!checkArgs(argc, argv))
         return 84;
-    RayConfig rconf(argv[1]);
-    auto v = rconf.readPrimitives();
-    auto l = rconf.readLights();
-    auto c = rconf.readCamera();
-
-    // rt::Screen rec({-100, -50, 50}, {200, 0, 0}, {0, 100, 0});
-    // rt::Point origin(0, 0, 0);
-    // rt::Camera cam(origin, rec);
-
-    rt::Scene scene(v, l, c);
-
-    rt::print(scene);
+    rayTracer(argv[1]);
     return 0;
 }

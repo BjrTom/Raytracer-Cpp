@@ -14,6 +14,7 @@
 #include "Hittable.hpp"
 #include "Scene.hpp"
 #include "Exceptions.hpp"
+#include "ObjReader.hpp"
 
 RayConfig::RayConfig(const std::string &filename): _filename(filename)
 {
@@ -71,6 +72,31 @@ bool RayConfig::getObjectList(std::vector<T> &hittables, Factory factory,
     return true;
 }
 
+bool RayConfig::getModelList(HittableVector &hittable, libconfig::Setting &parent) {
+    if (!parent.exists("models") || !parent["models"].isList())
+        return false;
+    auto &objects = parent["models"];
+    for (int i = 0; i < objects.getLength(); i++) {
+        auto &cur = objects[i];
+        if (!cur.exists("file") || !cur["file"].isString())
+            throw ParseError("Missing file for model");
+        if (!(cur.exists("position") && cur["position"].isArray() &&
+            cur["position"].getLength() == 3 && cur["position"][0].isNumber()))
+            throw ParseError("Missing or invalid position for model");
+        if (!(cur.exists("color") && cur["color"].isArray() &&
+            cur["color"].getLength() == 3 && cur["color"][0].isNumber()))
+            throw ParseError("Missing or invalid color for model");
+        rt::Point origin(cur["position"][0], cur["position"][1], cur["position"][2]);
+        double c1 = cur["color"][0];
+        rt::Color color(c1 / 255.0,
+            double(cur["color"][1]) / 255.0 , double(cur["color"][2]) / 255);
+        objl::Loader loader;
+        for (auto &o: loader.ReadFile(cur["file"], origin, color, 1))
+            hittable.push_back(std::move(o));
+    }
+    return true;
+}
+
 HittableVector RayConfig::readPrimitives()
 {
     HittableVector hittables;
@@ -80,6 +106,10 @@ HittableVector RayConfig::readPrimitives()
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "spheres");
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "planes");
     getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "triangles");
+    getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "rectangles");
+    getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "cylinders");
+    getObjectList<Shape, PrimitiveFactory>(hittables, _PFactory, primitives, "cones");
+    getModelList(hittables, primitives);
     return hittables;
 }
 
@@ -92,6 +122,18 @@ LightVector RayConfig::readLights()
     getObjectList<Light, LightFactory>(lightsources, _LFactory, lights, "point");
     getObjectList<Light, LightFactory>(lightsources, _LFactory, lights, "directional");
     return lightsources;
+}
+
+Light RayConfig::readAmbientLight()
+{
+    if (!_cfg.exists("lights") || !_cfg.getRoot()["lights"].isAggregate())
+        throw ParseError("No lights");
+    auto &lights = _cfg.getRoot()["lights"];
+    if (!lights.exists("ambient") || !lights["ambient"].isAggregate())
+        throw ParseError("Invalid Ambiant Light value");
+    LightVector ambient;
+    getObject<Light, LightFactory>(ambient, _LFactory, lights["ambient"], "ambient");
+    return std::move(ambient.front());
 }
 
 bool lookupVector(const libconfig::Setting &root, rt::AObject &point, const char *value=NULL)
@@ -126,12 +168,15 @@ rt::Camera RayConfig::readCamera(void)
         throw ParseError("Missing resolution for camera.");
     if (!(camera.lookupValue("fieldOfView", fov)))
         throw ParseError("Missing FOV for camera.");
-    if (!(lookupVector(camera["resolution"], rotation))) {}
-
-    return rt::Camera(
+    rt::Camera cam(
         rt::Point(position.x, position.y, position.z),
         rt::Screen(
-            {position.x - (width / 2),  position.y + (height / 2),  position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
+            {position.x - (width / 2),  position.y + (height / 2),
+                position.z + ((width / 2) / tan(((fov / 2) * M_PI) / 180))},
             {width, 0, 0}, {0, -height, 0})
-        );
+    );
+    if (lookupVector(camera, rotation, "rotation") && camera["rotation"].exists("angle")
+        && camera["rotation"]["angle"].isNumber())
+        cam.rotate(rotation, camera["rotation"]["angle"]);
+    return cam;
 }

@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include <cmath>
 #include "Hittable.cuh"
 
 namespace rt
@@ -37,11 +36,12 @@ namespace rt
             return false;
         }
 
+        void transform(const Vector &) {}
+        void rotate(const Vector &, double) {}
+
         __device__ Vector getNormal(const Point &hPoint) const
         { return hPoint - this->origin; }
 
-        void transform(const Vector &) {}
-        void rotate(const Vector &, double) {}
         double radius;
     };
 }

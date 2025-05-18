@@ -27,7 +27,7 @@ std::unique_ptr<rt::Hittable> PrimitiveFactory::createSphere(const Values &map)
         _sphereB.setColor(map.at("color"));
     if (map.contains("rotation"))
         _sphereB.setRotation(map.at("rotation"));
-    return std::make_unique<rt::Sphere>(_sphereB.getSphere());
+    return std::make_unique<rt::Sphere>(_sphereB.getShape());
 }
 
 std::unique_ptr<rt::Hittable> PrimitiveFactory::createPlane(const Values &map)
@@ -40,7 +40,7 @@ std::unique_ptr<rt::Hittable> PrimitiveFactory::createPlane(const Values &map)
         _planeB.setColor(map.at("color"));
     if (map.contains("rotation"))
         _planeB.setRotation(map.at("rotation"));
-    return std::make_unique<rt::Plane>(_planeB.getPlane());
+    return std::make_unique<rt::Plane>(_planeB.getShape());
 }
 
 std::unique_ptr<rt::Hittable> PrimitiveFactory::createTriangle(const Values &map)
@@ -55,5 +55,49 @@ std::unique_ptr<rt::Hittable> PrimitiveFactory::createTriangle(const Values &map
         _triangleB.setColor(map.at("color"));
     if (map.contains("rotation"))
         _triangleB.setRotation(map.at("rotation"));
-    return std::make_unique<rt::Triangle>(_triangleB.getTriangle());
+    return std::make_unique<rt::Triangle>(_triangleB.getShape());
+}
+
+std::unique_ptr<rt::Hittable> PrimitiveFactory::createRectangle(const Values &map)
+{
+    if ( !(map.contains("position")) && !(map.contains("width") && map.contains("height")))
+        throw ParseError("Missing either first, second or third point");
+    _rectangleB.setOrigin(map.at("position"));
+    _rectangleB.setHeight(map.at("height"));
+    _rectangleB.setWidth(map.at("width"));
+    if (map.contains("color"))
+        _rectangleB.setColor(map.at("color"));
+    return std::make_unique<rt::Rectangle>(_rectangleB.getShape());
+}
+
+Shape PrimitiveFactory::createCylinder(const Values &map)
+{
+    if (!(map.contains("position") && map.contains("radius")
+        && map.contains("height") && map.contains("axis")))
+        throw ParseError("Missing position, radius, height or axis");
+    _cylinderB.setOrigin(map.at("position"));
+    _cylinderB.setRadius(map.at("radius"));
+    _cylinderB.setHeight(map.at("height"));
+    _cylinderB.setAxis(map.at("axis"));
+    if (map.contains("color"))
+        _cylinderB.setColor(map.at("color"));
+    if (map.contains("rotation"))
+        _cylinderB.setRotation(map.at("rotation"));
+    return std::make_unique<rt::Cylinder>(_cylinderB.getShape());
+}
+
+Shape PrimitiveFactory::createCone(const Values &map)
+{
+    if (!(map.contains("position") && map.contains("radius")
+        && map.contains("height") && map.contains("axis")))
+        throw ParseError("Missing position, radius, height or axis");
+    _coneB.setOrigin(map.at("position"));
+    _coneB.setRadius(map.at("radius"));
+    _coneB.setHeight(map.at("height"));
+    _coneB.setAxis(map.at("axis"));
+    if (map.contains("color"))
+        _coneB.setColor(map.at("color"));
+    if (map.contains("rotation"))
+        _coneB.setRotation(map.at("rotation"));
+    return std::make_unique<rt::Cone>(_coneB.getShape());
 }

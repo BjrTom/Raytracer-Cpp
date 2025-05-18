@@ -12,13 +12,14 @@
 namespace rt {
     class Cylinder: public Hittable {
     public:
-        Cylinder(): Hittable(), axis(), radius(), height() {}
+        Cylinder():
+            Hittable(), radius(), height(), axis() {}
         Cylinder(const Point &origin, double radius, double height, const Color &color, const Vector &axis):
-            Hittable(origin, color), axis(axis.normalize()), radius(radius), height(height) {}
+            Hittable(origin, color), radius(radius), height(height), axis(axis.normalize()) {}
         ~Cylinder() {}
 
-        __device__ void transform(const Vector &) {}
-        __device__ void rotate(const Vector &axis, double angle)
+        void transform(const Vector &) {}
+        void rotate(const Vector &axis, double angle)
         { this->axis = this->axis.rotate(axis, angle); }
 
         __device__ bool hits(const Ray &ray, Point &hitPoint, int racine) const
@@ -55,9 +56,9 @@ namespace rt {
             return radial.normalize();
         }
 
-        Vector axis;
         double radius;
         double height;
+        Vector axis;
     private:
         __device__ double hitsSide(const Ray &ray, int racine) const
         {

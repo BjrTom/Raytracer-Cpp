@@ -13,6 +13,8 @@
 namespace rt {
     class Cylinder: virtual public Hittable {
     public:
+        Cylinder():
+            Hittable(), radius(), height(), axis() {}
         Cylinder(const Point &origin, double radius, double height, const Color &color, const Vector &axis):
             Hittable(origin, color), radius(radius), height(height), axis(axis.normalize()) {}
         ~Cylinder() override {}

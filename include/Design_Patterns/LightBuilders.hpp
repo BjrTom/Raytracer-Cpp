@@ -13,7 +13,7 @@
 #include "DirectionalLight.hpp"
 #include "AmbientLight.hpp"
 
-class PointLightBuilder : public IBuilder {
+class PointLightBuilder: public IBuilder {
     public:
         PointLightBuilder(): _light(rt::Point()) {
             reset();
@@ -34,7 +34,7 @@ class PointLightBuilder : public IBuilder {
         rt::PointLight _light;
 };
 
-class DirectionalLightBuilder : public IBuilder {
+class DirectionalLightBuilder: public IBuilder {
     public:
         DirectionalLightBuilder(): _light(rt::Point()) {
             reset();
@@ -55,19 +55,22 @@ class DirectionalLightBuilder : public IBuilder {
         rt::DirectionalLight _light;
 };
 
-class AmbiantLightBuilder : public IBuilder {
+class AmbientLightBuilder: public IBuilder {
     public:
-        AmbiantLightBuilder(): _light() {
+        AmbientLightBuilder(): _light() {
             reset();
         }
 
-        void reset() override { _light = rt::AmbiantLight{}; }
+        void reset() override { _light = rt::AmbientLight{}; }
 
         void setColor(const std::vector<double> &v) override
             { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0], v[1], v[2]}; }
         void setBrightness(const std::vector<double> &v)
             { CHECK_SIZE(v, 1) _light.brightness = v.front(); }
+        rt::AmbientLight getLight()
+            { auto s = _light; reset(); return s; }
+
 
     private:
-        rt::AmbiantLight _light;
+        rt::AmbientLight _light;
 };

@@ -24,6 +24,12 @@ class PrimitiveFactory {
             {"plane", &PrimitiveFactory::createPlane},
             {"triangles", &PrimitiveFactory::createTriangle},
             {"triangle", &PrimitiveFactory::createTriangle},
+            {"rectangles", &PrimitiveFactory::createRectangle},
+            {"rectangle", &PrimitiveFactory::createRectangle},
+            {"cylinders", &PrimitiveFactory::createCylinder},
+            {"cylinder", &PrimitiveFactory::createCylinder},
+            {"cones", &PrimitiveFactory::createCone},
+            {"cone", &PrimitiveFactory::createCone},
             // {"rectangle", &PrimitiveFactory::createRectangle},
         }) {}
 
@@ -37,4 +43,10 @@ class PrimitiveFactory {
         PlaneBuilder _planeB;
         Shape createTriangle(const Values &);
         TriangleBuilder _triangleB;
+        Shape createRectangle(const Values &);
+        RectangleBuilder _rectangleB;
+        Shape createCylinder(const Values &);
+        CylinderBuilder _cylinderB;
+        Shape createCone(const Values &);
+        ConeBuilder _coneB;
 };

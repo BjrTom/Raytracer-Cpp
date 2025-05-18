@@ -15,35 +15,34 @@ namespace rt
 {
     class Rectangle: virtual public Hittable  {
     public:
+        Rectangle(): Hittable() {}
         Rectangle(const Point &origin, const Vector &width, const Vector &height,
             const Color &color): Hittable (origin, color), width(width), height(height) {}
         ~Rectangle() override {}
 
         bool hits(const Ray &ray, Point &hPoint, int) const override 
         {
-            Vector normal = this->getNormal(Point()).normalize();
-            Vector D = ray.direction.normalize();
+            Vector normal = getNormal(this->origin);
+            double denom = ray.direction.dot(normal);
+            if (std::abs(denom) < 1e-6)
+                return false; 
+            double t = Vector(this->origin - ray.origin).dot(normal) / denom;
+            if (t < 0)
+                return false;
+            Point p = ray.origin + ray.direction * t;
+            Vector op = p - this->origin;
+            double u = op.dot(this->width) / this->width.dot(this->width);
+            double v = op.dot(this->height) / this->height.dot(this->height);
 
-            if (D.dot(normal) < 0) {
-                double a = (Vector(this->origin - ray.origin).dot(normal)) / (D.dot(normal));
-                Point P = ray.origin + D * a;
-                Vector originP = P - this->origin;
-                if (originP.dot(normal) != 0)
-                    return false;
-                Vector Q1 = originP.projectionOn(this->width);
-                Vector Q2 = originP.projectionOn(this->height);
-                if (0 <= Q1.length() && Q1.length() <= this->width.length()
-                 && 0 <= Q2.length() && Q2.length() <= this->height.length()) {
-                    hPoint = P;
-                    return true;
-                }
-            } 
-            return false;
+            if (u < 0 || u > 1 || v < 0 || v > 1)
+                return false;
+            hPoint = p;
+            return true;
         }
         void transform(const Vector &) override {}
         void rotate(const Vector &, double) override {}
         Vector getNormal(const Point &) const 
-        { return this->width.cross(this->height); }
+        { return width.cross(height).normalize(); }
 
         Vector width;
         Vector height;

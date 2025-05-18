@@ -7,7 +7,7 @@
 
 #include <cmath>
 #include "Scene.cuh"
-
+// #include "stdio.h"
 namespace rt
 {
     template<typename T>
@@ -15,12 +15,18 @@ namespace rt
         Color &color, const Point &hPoint)
     {
         Color lightColor;
-        AmbiantLight ambiantLight(0.1, {255, 255, 255});
 
-        for (size_t i = 0; i < scene.lightSize; i += 1)
-            lightColor += scene.lights[i].getLightColor(scene, hPoint, obj);
-
-        lightColor += ambiantLight.color * ambiantLight.brightness;
+        // printf("point size: %ld, directional size: %ld\n", scene.pointSize, scene.directionalSize);
+        for (size_t i = 0;; i += 1) {
+            // printf("i: %ld\n", i);
+            if (i < scene.pointSize)
+                lightColor += scene.points[i].getLightColor(scene, hPoint, obj);
+            else if (i - scene.pointSize < scene.directionalSize)
+                lightColor += scene.directionals[i - scene.pointSize].getLightColor(scene, hPoint, obj);
+            else break;
+        }
+        // printf("out\n");
+        lightColor += scene.ambient.color * scene.ambient.brightness;
         lightColor.clamp();
         color *= lightColor;
     }
@@ -60,6 +66,8 @@ namespace rt
                 checkHit(scene, scene.planes[PLANE(i)], color, camRay, firstHPoint, vecLenght, index, i);
             else if (TRIANGLE(i) < scene.triangleSize)
                 checkHit(scene, scene.triangles[TRIANGLE(i)], color, camRay, firstHPoint, vecLenght, index, i);
+            else if (RECTANGLE(i) < scene.rectangleSize)
+                checkHit(scene, scene.rectangles[RECTANGLE(i)], color, camRay, firstHPoint, vecLenght, index, i);
             else if (CYLINDER(i) < scene.cylinderSize)
                 checkHit(scene, scene.cylinders[CYLINDER(i)], color, camRay, firstHPoint, vecLenght, index, i);
             else if (CONE(i) < scene.coneSize)
@@ -73,6 +81,8 @@ namespace rt
                 setColorBrightness(scene, scene.planes[PLANE(index)], color, firstHPoint);
             else if (TRIANGLE(index) < scene.triangleSize)
                 setColorBrightness(scene, scene.triangles[TRIANGLE(index)], color, firstHPoint);
+            else if (RECTANGLE(index) < scene.rectangleSize)
+                setColorBrightness(scene, scene.rectangles[RECTANGLE(index)], color, firstHPoint);
             else if (CYLINDER(index) < scene.cylinderSize)
                 setColorBrightness(scene, scene.cylinders[CYLINDER(index)], color, firstHPoint);
             else if (CONE(index) < scene.coneSize)

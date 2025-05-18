@@ -14,7 +14,7 @@ namespace rt
 {
     class Sphere: virtual public Hittable {
     public:
-        Sphere(): Hittable() {}
+        Sphere(): Hittable(), radius() {}
         Sphere(const Point &origin, const double &radius, const Color &color):
             Hittable(origin, color), radius(radius) {}
         ~Sphere() override {}

@@ -79,6 +79,7 @@ namespace rt {
 
         Point center() const
         { return (this->a + this->b + this->c) / 3.0; }
+
         Point a, b, c;
     };
 }

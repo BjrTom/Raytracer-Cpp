@@ -19,8 +19,12 @@
 bool checkArgs(int argc, char *const *argv) {
     if (argc < 2 || access(argv[1], F_OK) == -1 ||
         std::string(argv[1]) == "-help") {
-        std::cout << "USAGE: ./raytracer <SCENE_FILE>" << std::endl
-        << "  SCENE_FILE: scene configuration" << std::endl;
+        std::cout << "USAGE:" <<
+        std::endl << "\t./raytracer scene_file" <<
+        std::endl << "\n\tscene_file: scene configuration file" <<
+        std::endl << "\nDESCRIPTION:" <<
+        std::endl << "\tRaytracing program that displayd the given scene shapes" <<
+        std::endl << "\tby using raytracing technology";
         return false;
     }
     return true;
@@ -45,28 +49,47 @@ rt::Scene &cudAllocScene(RayConfig &rconf, rt::Camera &cudaCam, size_t &cudaStar
     std::vector<std::unique_ptr<rt::Sphere>> spheres;
     std::vector<std::unique_ptr<rt::Plane>> planes;
     std::vector<std::unique_ptr<rt::Triangle>> triangles;
+    std::vector<std::unique_ptr<rt::Rectangle>> rectangles;
     std::vector<std::unique_ptr<rt::Cylinder>> cylinders;
     std::vector<std::unique_ptr<rt::Cone>> cones;
     std::vector<std::unique_ptr<rt::PointLight>> pointLights;
+    std::vector<std::unique_ptr<rt::DirectionalLight>> directionalLights;
+    std::unique_ptr<rt::AmbientLight> ambientLight({ rconf.readAmbientLight() });
+    rt::AmbientLight *cudaAmbientLight(nullptr);
+    rt::Scene *cudaScene(nullptr);
 
+    rconf.getModelList(triangles, rectangles);
     rt::Sphere *cudaSpheres(CudAlloc(rconf.readPrimitives
         (spheres, "spheres", &PrimitiveFactory::createSphere)));
     rt::Plane *cudaPlanes(CudAlloc(rconf.readPrimitives
         (planes, "planes", &PrimitiveFactory::createPlane)));
     rt::Triangle *cudaTriangles(CudAlloc(rconf.readPrimitives
         (triangles, "triangles", &PrimitiveFactory::createTriangle)));
-    rt::Cylinder *cudaCylinders(CudAlloc(cylinders));
-    rt::Cone *cudaCones(CudAlloc(cones));
+    rt::Rectangle *cudaRectangles(CudAlloc(rconf.readPrimitives
+        (rectangles, "rectangles", &PrimitiveFactory::createRectangle)));
+    rt::Cylinder *cudaCylinders(CudAlloc(rconf.readPrimitives
+        (cylinders, "cylinders", &PrimitiveFactory::createCylinder)));
+    rt::Cone *cudaCones(CudAlloc(rconf.readPrimitives
+        (cones, "cones", &PrimitiveFactory::createCone)));
     rt::PointLight *cudaPointLights(CudAlloc(rconf.readLights
         (pointLights, "point", &LightFactory::createPointLight)));
+    rt::DirectionalLight *cudaDirectionalLights(CudAlloc(rconf.readLights
+        (directionalLights, "directional", &LightFactory::createDirectionalLight)));
 
-    rt::Scene *cudaScene(nullptr);
+    std::cout << "directional: " << directionalLights.size() << std::endl;
+    for (auto &i: directionalLights) {
+        std::cout << "direction: " << i->direction << std::endl;
+        std::cout << "color: " << i->color << std::endl;
+        std::cout << "brightness: " << i->brightness << std::endl;
+    }
+    cudaMalloc(&cudaAmbientLight, sizeof(rt::AmbientLight));
+    cudaMemcpy(cudaAmbientLight, ambientLight.get(), sizeof(rt::AmbientLight), cudaMemcpyHostToDevice);
     rt::Scene scene(
-        cudaSpheres, cudaPlanes, cudaTriangles,
-        cudaCylinders, cudaCones, cudaPointLights,
-        cudaCam, cudaStart,
-        spheres.size(), planes.size(), triangles.size(),
-        cylinders.size(), cones.size(), pointLights.size()
+        cudaSpheres, cudaPlanes, cudaTriangles, cudaRectangles,
+        cudaCylinders, cudaCones, cudaPointLights, cudaDirectionalLights,
+        *cudaAmbientLight, cudaCam, cudaStart,
+        spheres.size(), planes.size(), triangles.size(), rectangles.size(),
+        cylinders.size(), cones.size(), pointLights.size(), directionalLights.size()
     );
     cudaMalloc(&cudaScene, sizeof(rt::Scene));
     cudaMemcpy(cudaScene, &scene, sizeof(rt::Scene), cudaMemcpyHostToDevice);
@@ -107,9 +130,9 @@ int main(int argc, char *const *argv)
     if (!checkArgs(argc, argv))
         return 84;
 
-    RayConfig rconf(argv[1]);
-    rt::Camera cam(rconf.readCamera());
+    rt::Camera cam;
     rt::Camera *cudaCam(nullptr);
+    rt::Scene *cudaScene(nullptr);
     uint8_t *cudaPixels(nullptr);
     size_t *cudaStart(nullptr);
     bool end(false);
@@ -117,20 +140,25 @@ int main(int argc, char *const *argv)
     cudaMalloc(&cudaCam, sizeof(rt::Camera));
     cudaMalloc(&cudaStart, sizeof(size_t));
     cudaMalloc(&cudaPixels, sizeof(uint32_t) * READ_SIZE);
-
-    rt::Scene *cudaScene(&cudAllocScene(rconf, *cudaCam, *cudaStart));
+    {
+        RayConfig rconf(argv[1]);
+        cam = rconf.readCamera();
+        cudaScene = &cudAllocScene(rconf, *cudaCam, *cudaStart);
+    }
     uint8_t *pixels((u_int8_t *)calloc(cam.screen.width.length() * cam.screen.height.length(), sizeof(u_int32_t)));
     uint8_t *pixelArray((u_int8_t *)calloc(cam.screen.width.length() * cam.screen.height.length(), sizeof(u_int32_t)));
+    std::mutex mutex;
     std::jthread display(
-        displayThread<const std::string &, size_t, size_t>,
+        displayThread<std::mutex &, const std::string &, size_t, size_t>,
         std::ref(end), std::ref(cam), pixelArray,
-        "RayTracer", cam.screen.width.length(), cam.screen.height.length()
+        std::ref(mutex), "RayTracer", cam.screen.width.length(), cam.screen.height.length()
     );
     while (not end) {
         splitlines(cam, *cudaScene, *cudaCam, *cudaStart, cudaPixels, pixels);
+    // {
+        std::lock_guard<std::mutex> guard(mutex);
         memcpy(pixelArray, pixels, cam.screen.width.length() * cam.screen.height.length() * sizeof(uint32_t));
     }
-
     free(pixels);
     free(pixelArray);
     return 0;

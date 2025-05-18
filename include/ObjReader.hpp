@@ -56,12 +56,19 @@ namespace objl {
 				std::cerr << "Unable to open file: " << filePath << std::endl;
 				return {};
 			}
-			getFile(stream);
-			for (size_t i = 0; i < this->files.size();) {
-				for (; i < this->files.size() && (!this->files.at(i).starts_with('o') &&
-					!this->files.at(i).starts_with('v')); i++) {}
-				if (!this->handleMesh(i))
-					return {};
+			try {
+				getFile(stream);
+				for (size_t i = 0; i < this->files.size();) {
+					for (; i < this->files.size() && (!this->files.at(i).starts_with('o') &&
+						!this->files.at(i).starts_with('v')); i++) {}
+					if (!this->handleMesh(i)) {
+						std::cerr << "Error on line: " << i << std::endl;
+						return {};
+					}
+				}
+			} catch(const std::out_of_range& e) {
+				std::cerr << "Invalid File." << '\n';
+				return {};
 			}
 			return getObjs(origin, color, size);
 		}
@@ -80,21 +87,19 @@ namespace objl {
 			return ret;
 		}
 
-		std::vector<Vec3> ReadPoints(size_t &i) const {
-			std::vector<Vec3> points;
-
+		void ReadPoints(size_t &i) {
 			for (; i < this->files.size() && !this->files.at(i).starts_with('v'); i++) {}
 			for (Vec3 temp = {0, 0, 0}; i < this->files.size() && this->files.at(i).starts_with('v'); i++) {
 				std::stringstream ifs(this->files.at(i).substr(1).c_str());
 				ifs >> temp.x >> temp.y >> temp.z;
-				points.push_back(temp);
+				this->points.push_back(temp);
 			}
-			return points;
 		}
 
 	private:
 		std::vector<std::string> files;
 		std::vector<Mesh> objList;
+		std::vector<Vec3> points;
 
 		Type getPointsFromLine(const std::string& line, std::array<size_t, 4> &pts) const {
 			std::stringstream ifs(line.substr(1).c_str());
@@ -117,9 +122,9 @@ namespace objl {
 		bool handleMesh(size_t &i) {
 			Mesh mesh;
 			mesh.name = this->getName(i);
-			std::vector<Vec3> points = this->ReadPoints(i);
 			std::array<size_t, 4> tempPts = {0, 0, 0, 0};
 
+			this->ReadPoints(i);
 			for (; i < this->files.size() && !this->files.at(i).starts_with('f'); i++) {}
 			for (Vertex ver; i < this->files.size() && this->files.at(i).starts_with('f'); i++) {
 				ver.type = getPointsFromLine(this->files.at(i), tempPts);
@@ -150,33 +155,28 @@ namespace objl {
 			stream.close();
 		}
 
-		std::unique_ptr<rt::Hittable> createTris(const Vertex &ver, const rt::Vector &origin, const rt::Color &color, double size) {
+		std::unique_ptr<rt::Hittable> createTris(const Vertex &ver, const rt::Vector &origin, const rt::Color &color, double) {
 			rt::Point p1(ver.p1.x, ver.p1.y, ver.p1.z);
 			rt::Point p2(ver.p2.x, ver.p2.y, ver.p2.z);
 			rt::Point p3(ver.p3.x, ver.p3.y, ver.p3.z);
 			std::unique_ptr<rt::Triangle> triangle = std::make_unique<rt::Triangle>(p1, p2, p3, color);
 			rt::Point center = triangle->center();
-
-			// triangle->a = (center + ((p1 - center) * size));
-			// triangle->b = (center + ((p2 - center) * size));
-			// triangle->c = (center + ((p3 - center) * size));
 			triangle->translate(origin);
 			return triangle;
 		}
 
-		std::unique_ptr<rt::Hittable> createQuads(const Vertex &ver, const rt::Vector &origin, const rt::Color &color ,double size) {
+		std::unique_ptr<rt::Hittable> createQuads(const Vertex &ver, const rt::Vector &origin, const rt::Color &color ,double) {
 			rt::Point p1(ver.p1.x, ver.p1.y, ver.p1.z);
 			rt::Point p2(ver.p2.x, ver.p2.y, ver.p2.z);
 			rt::Point p3(ver.p3.x, ver.p3.y, ver.p3.z);
 			rt::Point p4(ver.p4.x, ver.p4.y, ver.p4.z);
-
 			rt::Vector s1 = p2 - p1;
 			rt::Vector s2 = p4 - p1;
 
-			s1 *= size;
-			s2 *= size;
+			// s1 *= size;
+			// s2 *= size;
 
-			std::unique_ptr<rt::Rectangle> rectangle = std::make_unique<rt::Rectangle>(p1, s1, s2, rt::Color{255, 255, 255});
+			std::unique_ptr<rt::Rectangle> rectangle = std::make_unique<rt::Rectangle>(p1, s1, s2, color);
 			rectangle->origin += origin;
 			return rectangle;
 		}
@@ -192,7 +192,6 @@ namespace objl {
 			return objs;
 		}
 	};
-
 }
 
 std::ostream& operator<<(std::ostream& os, const objl::Type& type) {

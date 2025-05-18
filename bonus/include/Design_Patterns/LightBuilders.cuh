@@ -15,8 +15,7 @@
 
 class PointLightBuilder: virtual public IBuilder {
     public:
-        PointLightBuilder(): _light(rt::Point())
-        { reset(); }
+        PointLightBuilder(): _light(rt::Point()) { reset(); }
 
         void reset() override { _light = rt::PointLight{rt::Point()}; }
 
@@ -35,8 +34,7 @@ class PointLightBuilder: virtual public IBuilder {
 
 class DirectionalLightBuilder: virtual public IBuilder {
     public:
-        DirectionalLightBuilder(): _light(rt::Point())
-        { reset(); }
+        DirectionalLightBuilder(): _light(rt::Point()) { reset(); }
 
         void reset() override { _light = rt::DirectionalLight{rt::Point()}; }
 
@@ -53,18 +51,19 @@ class DirectionalLightBuilder: virtual public IBuilder {
         rt::DirectionalLight _light;
 };
 
-class AmbiantLightBuilder: virtual public IBuilder {
+class AmbientLightBuilder: virtual public IBuilder {
     public:
-        AmbiantLightBuilder(): _light()
-        { reset(); }
+        AmbientLightBuilder(): _light() { reset(); }
 
-        void reset() override { _light = rt::AmbiantLight{}; }
+        void reset() override { _light = rt::AmbientLight{}; }
 
         void setColor(const std::vector<double> &v) override
             { CHECK_SIZE(v, 3) _light.color = rt::Color{v[0], v[1], v[2]}; }
         void setBrightness(const std::vector<double> &v)
             { CHECK_SIZE(v, 1) _light.brightness = v.front(); }
+        rt::AmbientLight getLight()
+            { auto s = _light; reset(); return s; }
 
     private:
-        rt::AmbiantLight _light;
+        rt::AmbientLight _light;
 };

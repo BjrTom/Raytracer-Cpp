@@ -22,6 +22,7 @@ class LightFactory {
             {"points", &LightFactory::createPointLight},
             {"directional", &LightFactory::createDirectionalLight},
             {"directionals", &LightFactory::createDirectionalLight},
+            {"ambient", &LightFactory::createAmbientLight},
         }) {}
 
         Light createObject(const std::string &type, const Values &);
@@ -32,4 +33,6 @@ class LightFactory {
         PointLightBuilder _pointB;
         Light createDirectionalLight(const Values &);
         DirectionalLightBuilder _directionalB;
+        Light createAmbientLight(const Values &);
+        AmbientLightBuilder _ambientB;
 };
