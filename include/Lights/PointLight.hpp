@@ -9,6 +9,7 @@
 
 #include "LightSource.hpp"
 #include "Point.hpp"
+#include "Scene.hpp"
 
 namespace rt
 {
@@ -41,12 +42,30 @@ namespace rt
                 if ((Vector(obj->origin + normal) - shadowRay.origin).length()
                     > (Vector(obj->origin - normal) - shadowRay.origin).length())
                     normal *= -1;
-                incidence = std::abs(obj->getNormal(hPoint).getIncidence(shadowVec) - 90);
+                incidence = std::abs(normal.getIncidence(shadowVec) - 90);
                 brightness = this->brightness * (incidence / 90);
                 rayColor = this->color;
             }
             return rayColor * brightness;
         }
         Point origin;
+    private:
+        bool isBlocked(const Scene &scene, const Ray &shadowRay,
+            const std::unique_ptr<rt::Hittable> &obj) const
+        {
+            for (auto &otherObj: scene.objs) {
+                if (otherObj->color == obj->color
+                    && otherObj->origin == obj->origin) {
+                    continue;
+                }
+                Point blockPoint;
+                if (otherObj->hits(shadowRay, blockPoint, 2)
+                    && this->getVector(blockPoint).length() < shadowRay.direction.length()
+                    && IS_CLOSE(shadowRay.direction.normalize(), this->getVector(blockPoint).normalize())) {
+                    return true;
+                }
+            }
+            return false;
+        }
     };
 }

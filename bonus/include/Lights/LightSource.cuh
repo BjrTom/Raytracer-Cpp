@@ -39,41 +39,5 @@ namespace rt
 
         Color color;
         double brightness;
-
-    protected:
-        template<typename T>
-        __device__ bool isBlocked(const Scene &scene, const T &obj, const Ray &shadowRay) const
-        {
-            for (size_t i = 0;; i += 1) {
-                if (SPHERE(i) < scene.sphereSize) {
-                    if (this->block(scene.spheres[SPHERE(i)], obj, shadowRay)) return true;
-                } else if (PLANE(i) < scene.planeSize) {
-                    if (this->block(scene.planes[PLANE(i)], obj, shadowRay)) return true;
-                } else if (TRIANGLE(i) < scene.triangleSize) {
-                    if (this->block(scene.triangles[TRIANGLE(i)], obj, shadowRay)) return true;
-                } else if (RECTANGLE(i) < scene.rectangleSize) {
-                    if (this->block(scene.rectangles[RECTANGLE(i)], obj, shadowRay)) return true;
-                } else if (CYLINDER(i) < scene.cylinderSize) {
-                    if (this->block(scene.cylinders[CYLINDER(i)], obj, shadowRay)) return true;
-                } else if (CONE(i) < scene.coneSize) {
-                    if (this->block(scene.cones[CONE(i)], obj, shadowRay)) return true;
-                } else return false;
-            }
-        }
-
-    private:
-        template<typename U, typename T>
-        __device__ bool block(const U &otherObj, const T &obj, const Ray &shadowRay) const
-        {
-            Point blockPoint;
-
-            if (otherObj.color == obj.color
-                and otherObj.origin == obj.origin)
-                return false;
-
-            return (otherObj.hits(shadowRay, blockPoint, 2)
-                and this->getVector(blockPoint).length() < shadowRay.direction.length()
-                and IS_CLOSE(shadowRay.direction.normalize(), this->getVector(blockPoint).normalize()));
-        }
     };
 }

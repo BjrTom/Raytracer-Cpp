@@ -24,17 +24,14 @@ namespace rt
 
     class LightSource {
     public:
-        LightSource(const float &brightness = 0.8, const Color &color = {255, 255, 255})
-        : color(color), brightness(brightness) {};
+        LightSource(const float &brightness = 0.8, const Color &color = {255, 255, 255}):
+            color(color), brightness(brightness) {};
         virtual ~LightSource() = default;
 
         virtual Vector getVector(const Point &hPoint) const = 0;
 
         virtual Color getLightColor(const Scene &scene, const Point &hPoint,
             const std::unique_ptr<rt::Hittable> &obj) const = 0;
-
-        bool isBlocked(const Scene &scene, const Ray &shadowRay,
-        const std::unique_ptr<rt::Hittable> &obj) const;
 
         Color color;
         double brightness;

@@ -76,12 +76,6 @@ rt::Scene &cudAllocScene(RayConfig &rconf, rt::Camera &cudaCam, size_t &cudaStar
     rt::DirectionalLight *cudaDirectionalLights(CudAlloc(rconf.readLights
         (directionalLights, "directional", &LightFactory::createDirectionalLight)));
 
-    std::cout << "directional: " << directionalLights.size() << std::endl;
-    for (auto &i: directionalLights) {
-        std::cout << "direction: " << i->direction << std::endl;
-        std::cout << "color: " << i->color << std::endl;
-        std::cout << "brightness: " << i->brightness << std::endl;
-    }
     cudaMalloc(&cudaAmbientLight, sizeof(rt::AmbientLight));
     cudaMemcpy(cudaAmbientLight, ambientLight.get(), sizeof(rt::AmbientLight), cudaMemcpyHostToDevice);
     rt::Scene scene(
@@ -155,7 +149,6 @@ int main(int argc, char *const *argv)
     );
     while (not end) {
         splitlines(cam, *cudaScene, *cudaCam, *cudaStart, cudaPixels, pixels);
-    // {
         std::lock_guard<std::mutex> guard(mutex);
         memcpy(pixelArray, pixels, cam.screen.width.length() * cam.screen.height.length() * sizeof(uint32_t));
     }

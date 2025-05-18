@@ -7,7 +7,7 @@
 
 #include <cmath>
 #include "Scene.cuh"
-// #include "stdio.h"
+
 namespace rt
 {
     template<typename T>
@@ -16,16 +16,13 @@ namespace rt
     {
         Color lightColor;
 
-        // printf("point size: %ld, directional size: %ld\n", scene.pointSize, scene.directionalSize);
         for (size_t i = 0;; i += 1) {
-            // printf("i: %ld\n", i);
             if (i < scene.pointSize)
                 lightColor += scene.points[i].getLightColor(scene, hPoint, obj);
             else if (i - scene.pointSize < scene.directionalSize)
                 lightColor += scene.directionals[i - scene.pointSize].getLightColor(scene, hPoint, obj);
             else break;
         }
-        // printf("out\n");
         lightColor += scene.ambient.color * scene.ambient.brightness;
         lightColor.clamp();
         color *= lightColor;

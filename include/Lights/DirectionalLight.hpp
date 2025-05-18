@@ -25,8 +25,8 @@ namespace rt
         Color getLightColor(const Scene &scene, const Point &hPoint,
             const std::unique_ptr<rt::Hittable> &obj) const override
         {
-            Vector lightVec = this->direction * -1;
-            Ray lightRay = Ray(hPoint, lightVec);
+            Vector lightVec(this->direction * -1);
+            Ray lightRay(hPoint, lightVec);
             Point p;
             bool isBlocked = false;
             double brightness = 0;
@@ -36,7 +36,7 @@ namespace rt
                 if (not (IS_CLOSE(p, hPoint)))
                     isBlocked = true;
             for (auto &lookedObj: scene.objs) {
-                if (lookedObj->origin == obj->origin and lookedObj->color == obj->color)
+                if (lookedObj->color == obj->color and lookedObj->origin == obj->origin)
                     continue;
                 if (lookedObj->hits(lightRay, p, 2)) {
                     if (IS_CLOSE(Vector(p - lightRay.origin).normalize(), lightVec.normalize())) {
@@ -46,7 +46,7 @@ namespace rt
                 }
             }
             if (not isBlocked) {
-                Vector normal = obj->getNormal(hPoint);
+                Vector normal(obj->getNormal(hPoint));
                 if ((Vector(obj->origin + normal) - (lightRay.origin + lightRay.direction * 10)).length()
                     > (Vector(obj->origin - normal) - (lightRay.origin + lightRay.direction * 10)).length())
                     normal *= -1;

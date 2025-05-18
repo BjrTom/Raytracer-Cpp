@@ -53,7 +53,7 @@ namespace rt
             }
 
             if (not isBlocked) {
-                Vector normal = obj.getNormal(hPoint);
+                Vector normal(obj.getNormal(hPoint));
                 if ((Vector(obj.origin + normal) - (lightRay.origin + lightRay.direction * 10)).length()
                     > (Vector(obj.origin - normal) - (lightRay.origin + lightRay.direction * 10)).length())
                     normal *= -1;
@@ -69,7 +69,7 @@ namespace rt
         template<typename T, typename U>
         __device__ bool lightBlocked(const T &obj, const U &lookedObj, const Vector &lightVec, const Ray &lightRay, Point &p, bool &isBlocked) const
         {
-            if (lookedObj.origin == obj.origin and lookedObj.color == obj.color)
+            if (lookedObj.color == obj.color and lookedObj.origin == obj.origin)
                 return false;
             if (lookedObj.hits(lightRay, p, 2)
                 and IS_CLOSE(Vector(p - lightRay.origin).normalize(), lightVec.normalize())) {

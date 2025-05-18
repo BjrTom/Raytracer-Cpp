@@ -9,8 +9,8 @@
 
 #include "IAObject.cuh"
 
-#define TO_DEGREE(var) (double(var) * 180 / M_PI)
-#define TO_RADIAN(var) (double(var) * M_PI / 180)
+#define TO_DEGREE(var) (var * 180 / M_PI)
+#define TO_RADIAN(var) (var * M_PI / 180)
 
 namespace rt
 {

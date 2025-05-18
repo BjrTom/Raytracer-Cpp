@@ -19,7 +19,6 @@ set(SRC
     src/PrimitiveFactory.cpp
     src/LightFactory.cpp
     src/RayConfig.cpp
-    src/LightSource.cpp
 )
 
 add_compile_options(-Wall -Wextra -O3)
